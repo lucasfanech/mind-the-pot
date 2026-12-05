@@ -6,6 +6,7 @@
 //   EXPO_PUBLIC_PLANTS_API_URL : un petit proxy qui ajoute le jeton côté serveur (à utiliser en production) ;
 //   EXPO_PUBLIC_TREFLE_TOKEN   : appel direct à Trefle, pour le développement seulement. Ce jeton finit en clair
 //                                dans l'APK : Trefle demande de ne jamais le livrer dans une app mobile.
+import { getLang, tr, type Lang } from '../i18n/index.ts';
 import { SPECIES, normalize, registerSpecies, type Humidity, type Light, type MonthRange, type SpeciesCategory, type SpeciesPreset } from './species.ts';
 import type { CareType } from './types.ts';
 
@@ -63,7 +64,7 @@ export function trefleConfig(): TrefleConfig | null {
 }
 
 export function searchUrl(baseUrl: string, query: string, limit: number): string {
-  const params = [`q=${encodeURIComponent(query.trim())}`, 'lang=fr', `per_page=${limit}`, `fields=${FIELDS}`];
+  const params = [`q=${encodeURIComponent(query.trim())}`, `lang=${getLang()}`, `per_page=${limit}`, `fields=${FIELDS}`];
   return `${baseUrl}/plants/search?${params.join('&')}`;
 }
 
@@ -120,12 +121,13 @@ const SUCCULENT_GENERA = new Set(['aloe', 'haworthia', 'haworthiopsis', 'gasteri
 const AROMATIC_GENERA = new Set(['ocimum', 'mentha', 'thymus', 'petroselinum', 'coriandrum', 'anethum', 'origanum', 'melissa', 'levisticum', 'satureja', 'cymbopogon', 'aloysia', 'laurus']);
 const BALCONY_FRUIT_GENERA = new Set(['fragaria', 'rubus', 'vaccinium', 'ribes']);
 
-const DEFAULTS: Record<SpeciesCategory, Pick<SpeciesPreset, 'intervals' | 'light' | 'humidity' | 'water'>> = {
-  interieur: { intervals: { water: 9, fertilize: 30, rotate: 14 }, light: 'indirecte', humidity: 'moyenne', water: 'Quand les 2 à 3 premiers cm de terre sont secs.' },
-  succulente: { intervals: { water: 18 }, light: 'soleil', humidity: 'faible', water: 'Seulement quand la terre est entièrement sèche.' },
-  balcon: { intervals: { water: 5, fertilize: 21 }, light: 'soleil', humidity: 'moyenne', water: 'Quand la terre est sèche en surface, plus souvent en été.' },
-  aromatique: { intervals: { water: 3, harvest: 7 }, light: 'vive', humidity: 'moyenne', water: 'Terre fraîche, jamais détrempée.' },
-  potager: { intervals: { water: 2, fertilize: 14, harvest: 4 }, light: 'soleil', humidity: 'moyenne', water: 'Au pied, le soir, dès que la terre sèche en surface.' },
+// Conseils d'arrosage par catégorie : `tr().labels.trefle.water`.
+const DEFAULTS: Record<SpeciesCategory, Pick<SpeciesPreset, 'intervals' | 'light' | 'humidity'>> = {
+  interieur: { intervals: { water: 9, fertilize: 30, rotate: 14 }, light: 'indirecte', humidity: 'moyenne' },
+  succulente: { intervals: { water: 18 }, light: 'soleil', humidity: 'faible' },
+  balcon: { intervals: { water: 5, fertilize: 21 }, light: 'soleil', humidity: 'moyenne' },
+  aromatique: { intervals: { water: 3, harvest: 7 }, light: 'vive', humidity: 'moyenne' },
+  potager: { intervals: { water: 2, fertilize: 14, harvest: 4 }, light: 'soleil', humidity: 'moyenne' },
 };
 
 const genusOf = (latin: string | undefined) => (latin ? normalize(latin.split(/\s+/)[0]) : '');
@@ -144,19 +146,38 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** Codes de langue sous lesquels Trefle range les noms communs (ISO 639-1 et 639-2). */
+const NAME_CODES: Record<Lang, string[]> = {
+  fr: ['fr', 'fra'],
+  en: ['en', 'eng'],
+  es: ['es', 'spa'],
+  it: ['it', 'ita'],
+  de: ['de', 'deu', 'ger'],
+  pt: ['pt', 'por'],
+};
+
 /**
- * Nom français à afficher. Le `common_name` de Trefle est le nom le plus cité par ses sources,
- * parfois régional (« béringène ») : on préfère le nom français qui correspond à la saisie.
+ * Nom courant à afficher dans la langue `lang`. Le `common_name` de Trefle est le nom le plus cité par
+ * ses sources, parfois régional (« béringène ») : on préfère le nom qui correspond à la saisie.
  */
-export function frenchName(row: TrefleSpecies, query?: string): string | undefined {
-  const names = [...(row.common_names?.fr ?? []), ...(row.common_names?.fra ?? [])].map((n) => n.trim()).filter(Boolean);
+export function localName(row: TrefleSpecies, query: string | undefined, lang: Lang): string | undefined {
+  const codes = NAME_CODES[lang];
+  const names = codes
+    .flatMap((c) => row.common_names?.[c] ?? [])
+    .map((n) => n.trim())
+    .filter(Boolean);
   const q = query ? normalize(query) : '';
   if (q) {
     const match = names.find((n) => normalize(n).startsWith(q)) ?? names.find((n) => normalize(n).includes(q));
     if (match) return capitalize(match);
   }
-  if (row.common_name && row.common_name_lang === 'fr') return capitalize(row.common_name.trim());
+  if (row.common_name && row.common_name_lang && codes.includes(row.common_name_lang)) return capitalize(row.common_name.trim());
   return names[0] ? capitalize(names[0]) : undefined;
+}
+
+/** Nom français (langue de base). */
+export function frenchName(row: TrefleSpecies, query?: string): string | undefined {
+  return localName(row, query, 'fr');
 }
 
 /**
@@ -176,12 +197,12 @@ export function toPreset(row: TrefleSpecies, query?: string): SpeciesPreset {
   const fruit = category === 'potager' ? monthRangeOf(row.growth?.fruit_months) : undefined;
   if (category === 'potager' && !intervals.harvest) intervals.harvest = DEFAULTS.potager.intervals.harvest;
 
-  const french = frenchName(row, query);
+  const local = localName(row, query, getLang());
   const toxicity = row.specifications?.toxicity;
 
   return {
     id: `trefle:${row.slug}`,
-    name: french ?? latin,
+    name: local ?? latin,
     latin,
     category,
     intervals,
@@ -189,10 +210,9 @@ export function toPreset(row: TrefleSpecies, query?: string): SpeciesPreset {
     humidity: humidityOf(row.growth?.atmospheric_humidity) ?? base.humidity,
     petSafe: toxicity === 'medium' || toxicity === 'high' ? false : undefined,
     level: sibling?.level ?? 2,
-    water: base.water,
-    tip: sibling
-      ? `Rythmes repris de la fiche ${sibling.name}, du même genre botanique. Ils s'affineront à chaque vérification de la terre.`
-      : "Rythmes de départ indicatifs pour ce type de plante. Ils s'affineront à chaque vérification de la terre.",
+    water: sibling?.water ?? tr().labels.trefle.water[category],
+    tip: sibling ? tr().labels.trefle.tipSibling(sibling.name) : tr().labels.trefle.tipDefault,
+    basedOn: sibling?.id ?? '',
     harvest: fruit ?? sibling?.harvest,
     sow: sibling?.sow,
     source: 'trefle',
@@ -224,7 +244,7 @@ export async function searchOnline(
   const config = opts.config === undefined ? trefleConfig() : opts.config;
   if (!config) throw new TrefleError('auth', 'Recherche en ligne non configurée');
   const limit = opts.limit ?? 8;
-  const key = `${normalize(query)}|${limit}`;
+  const key = `${getLang()}|${normalize(query)}|${limit}`;
   const cached = CACHE.get(key);
   if (cached) return cached;
 

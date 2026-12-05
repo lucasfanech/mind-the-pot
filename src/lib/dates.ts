@@ -1,14 +1,8 @@
 // Dates "jour" locales au format YYYY-MM-DD : pas de fuseau horaire, pas de surprise à minuit.
-export type DayKey = string;
+// Noms de mois et de jours dans la langue de l'interface (src/i18n).
+import { tr } from '../i18n/index.ts';
 
-const MONTHS = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-];
-const MONTHS_SHORT = [
-  'janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc',
-];
-const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+export type DayKey = string;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -46,13 +40,14 @@ export function monthOf(key: DayKey): number {
 /** "Vendredi 4 décembre" */
 export function formatLong(key: DayKey): string {
   const d = fromKey(key);
-  return `${cap(WEEKDAYS[d.getDay()])} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const t = tr().dates;
+  return cap(t.long(t.weekdays[d.getDay()], d.getDate(), t.months[d.getMonth()]));
 }
 
 /** "24 nov" */
 export function formatShort(key: DayKey): string {
   const d = fromKey(key);
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  return tr().dates.short(d.getDate(), tr().dates.monthsShort[d.getMonth()]);
 }
 
 /** "12–20 déc" ou "28 déc – 3 janv" */
@@ -60,46 +55,49 @@ export function formatRange(start: DayKey, end: DayKey): string {
   const a = fromKey(start);
   const b = fromKey(end);
   if (a.getMonth() === b.getMonth()) {
-    return `${a.getDate()}–${b.getDate()} ${MONTHS_SHORT[b.getMonth()]}`;
+    return tr().dates.rangeSameMonth(a.getDate(), b.getDate(), tr().dates.monthsShort[b.getMonth()]);
   }
   return `${formatShort(start)} – ${formatShort(end)}`;
 }
 
 /** "Décembre 2026" */
 export function formatMonthYear(year: number, month: number): string {
-  return `${cap(MONTHS[month])} ${year}`;
+  return cap(tr().dates.monthYear(tr().dates.months[month], year));
 }
 
 /** "Déc 2026" */
 export function formatMonthShortYear(key: DayKey): string {
   const d = fromKey(key);
-  return `${cap(MONTHS_SHORT[d.getMonth()])} ${d.getFullYear()}`;
+  return cap(tr().dates.monthYear(tr().dates.monthsShort[d.getMonth()], d.getFullYear()));
 }
 
 /** "Aujourd'hui", "Demain", "Dans 3 j", "Hier", "Il y a 2 j" */
 export function formatRelative(key: DayKey, today: DayKey): string {
   const n = diffDays(today, key);
-  if (n === 0) return "Aujourd'hui";
-  if (n === 1) return 'Demain';
-  if (n === -1) return 'Hier';
-  if (n > 0) return `Dans ${n} j`;
-  return `Il y a ${-n} j`;
+  const t = tr().dates;
+  if (n === 0) return t.today;
+  if (n === 1) return t.tomorrow;
+  if (n === -1) return t.yesterday;
+  if (n > 0) return t.inDays(n);
+  return t.daysAgo(-n);
 }
 
 /** Libellé compact pour une échéance : "Aujourd'hui", "-2 j", "Dans 4 j" */
 export function formatDue(key: DayKey, today: DayKey): string {
   const n = diffDays(today, key);
-  if (n === 0) return "Aujourd'hui";
-  if (n < 0) return `${n} j`;
-  if (n === 1) return 'Demain';
-  return `Dans ${n} j`;
+  const t = tr().dates;
+  if (n === 0) return t.today;
+  if (n < 0) return t.late(-n);
+  if (n === 1) return t.tomorrow;
+  return t.inDays(n);
 }
 
 /** "7 j", "12 mois" pour les rythmes */
 export function formatInterval(days: number): string {
-  if (days >= 60 && days % 30 <= 5) return `${Math.round(days / 30)} mois`;
-  if (days >= 360) return `${Math.round(days / 30)} mois`;
-  return `${days} j`;
+  const t = tr().dates;
+  if (days >= 60 && days % 30 <= 5) return t.months_(Math.round(days / 30));
+  if (days >= 360) return t.months_(Math.round(days / 30));
+  return t.days(days);
 }
 
 export function formatTime(hour: number, minute: number): string {

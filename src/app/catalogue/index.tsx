@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import { AdBanner } from '@/components/AdBanner';
 import { Icon } from '@/components/Icon';
 import { OnlineSpecies } from '@/components/OnlineSpecies';
 import { PlantAvatar } from '@/components/PlantAvatar';
 import { Txt } from '@/components/Txt';
 import { Chip, ListGroup, RoundButton, Screen, Section, SectionHeader, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import {
   CATEGORIES,
   CATEGORY_META,
@@ -46,13 +48,14 @@ export default function CatalogueScreen() {
   );
   const localIds = useMemo(() => new Set(found.map((s) => s.id)), [found]);
   const online = usePlantSearch(query);
+  const t = tr();
 
   return (
     <Screen gap={spacing.lg}>
-      <TopBar left={<RoundButton icon="arrow_back" label="Retour" onPress={() => router.back()} />} title="Catalogue" right={<ThemeToggle />} />
+      <TopBar left={<RoundButton icon="arrow_back" label={t.common.back} onPress={() => router.back()} />} title={t.catalogue.title} right={<ThemeToggle />} />
       <Txt variant="bodyMd" color="onSurfaceVariant">
-        {SPECIES.length} fiches de soin : lumière, arrosage, toxicité pour les animaux, et le calendrier du potager. Tout fonctionne hors ligne.
-        {ONLINE_SEARCH ? ' Dès 3 lettres, la recherche couvre aussi 400 000 espèces en ligne.' : ''}
+        {t.catalogue.intro(SPECIES.length)}
+        {ONLINE_SEARCH ? ` ${t.catalogue.introOnline}` : ''}
       </Txt>
 
       <View style={{ justifyContent: 'center' }}>
@@ -62,9 +65,9 @@ export default function CatalogueScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Monstera, basilic, tomate…"
+          placeholder={t.catalogue.searchPlaceholder}
           placeholderTextColor={alpha(c.onSurfaceVariant, 0.8)}
-          accessibilityLabel="Rechercher dans le catalogue"
+          accessibilityLabel={t.catalogue.searchLabel}
           returnKeyType="search"
           selectionColor={c.primary}
           style={[
@@ -84,7 +87,7 @@ export default function CatalogueScreen() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingRight: spacing.page }} style={{ marginRight: -spacing.page }}>
-        <Chip label="Toutes" selected={!category} onPress={() => setCategory(undefined)} />
+        <Chip label={t.catalogue.allCategories} selected={!category} onPress={() => setCategory(undefined)} />
         {CATEGORIES.map((cat) => (
           <Chip
             key={cat}
@@ -98,32 +101,34 @@ export default function CatalogueScreen() {
 
       {groups.length === 0 ? (
         <Txt variant="bodyMd" color="onSurfaceVariant">
-          {online.status === 'off'
-            ? `Aucune fiche pour « ${query} ». Tu peux quand même ajouter ta plante avec son nom et choisir ses rythmes.`
-            : `Aucune fiche du catalogue pour « ${query} ».`}
+          {online.status === 'off' ? t.catalogue.noResultOffline(query) : t.catalogue.noResult(query)}
         </Txt>
       ) : null}
 
-      {groups.map((g) => (
-        <Section key={g.cat}>
-          <SectionHeader
-            title={CATEGORY_META[g.cat].label}
-            right={
-              <Txt variant="labelMd" color="onSurfaceVariant" tabular>
-                {g.items.length}
-              </Txt>
-            }
-          />
-          <ListGroup>
-            {g.items.map((s) => (
-              <SpeciesRow key={s.id} species={s} owned={owned.has(s.id)} />
-            ))}
-          </ListGroup>
-        </Section>
+      {groups.map((g, i) => (
+        <Fragment key={g.cat}>
+          <Section>
+            <SectionHeader
+              title={CATEGORY_META[g.cat].label}
+              right={
+                <Txt variant="labelMd" color="onSurfaceVariant" tabular>
+                  {g.items.length}
+                </Txt>
+              }
+            />
+            <ListGroup>
+              {g.items.map((s) => (
+                <SpeciesRow key={s.id} species={s} owned={owned.has(s.id)} />
+              ))}
+            </ListGroup>
+          </Section>
+          {/* Une bannière en parcourant le catalogue, jamais au milieu d'une recherche. */}
+          {i === 0 && !query.trim() ? <AdBanner /> : null}
+        </Fragment>
       ))}
 
       <OnlineSpecies
-        title="Toutes les espèces"
+        title={t.catalogue.allSpecies}
         query={query}
         search={online}
         exclude={localIds}
@@ -159,7 +164,7 @@ function SpeciesRow({ species, owned }: { species: SpeciesPreset; owned: boolean
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Icon name="check" size={14} color={c.statusDone} />
           <Txt variant="labelSm" tint={c.statusDone}>
-            Chez toi
+            {tr().catalogue.owned}
           </Txt>
         </View>
       ) : null}

@@ -8,8 +8,9 @@ import { Icon } from '@/components/Icon';
 import { PlantAvatar } from '@/components/PlantAvatar';
 import { Txt } from '@/components/Txt';
 import { Button, Card, RoundButton, Screen, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { defaultSnoozeDays, dueItems, effectiveInterval, snoozeTask } from '@/lib/care';
-import { diffDays, formatInterval, formatRelative, formatTime } from '@/lib/dates';
+import { diffDays, formatInterval, formatTime } from '@/lib/dates';
 import { usePlant, useStore } from '@/store/store';
 import { useToday } from '@/store/ui';
 import { useAppTheme } from '@/theme/theme';
@@ -43,6 +44,7 @@ export default function SoilCheckScreen() {
   const [frozen, setFrozen] = useState<Hint | null>(null);
   const busy = useRef(false);
   const advance = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const t = tr();
 
   // Quitter l'écran avant l'enchaînement ne doit pas déclencher un second retour.
   useEffect(() => () => clearTimeout(advance.current), []);
@@ -57,14 +59,14 @@ export default function SoilCheckScreen() {
     [id],
   );
 
-  const task = plant?.tasks.find((t) => t.type === 'water');
+  const task = plant?.tasks.find((x) => x.type === 'water');
 
   if (!plant || !task) {
     return (
       <Screen>
-        <TopBar left={<RoundButton icon="arrow_back" label="Retour" onPress={() => router.back()} />} />
+        <TopBar left={<RoundButton icon="arrow_back" label={t.common.back} onPress={() => router.back()} />} />
         <Txt variant="bodyLg" color="onSurfaceVariant">
-          Cette plante n&apos;a pas de rappel d&apos;arrosage.
+          {t.check.noWaterTask}
         </Txt>
       </Screen>
     );
@@ -84,11 +86,11 @@ export default function SoilCheckScreen() {
   const { snoozeDays, currentEff, nextEff, baseInterval, since, early, plannedIn } = frozen ?? live;
   const moistHint = early
     ? snoozeDays === plannedIn
-      ? `Pas encore prévue : si c'est encore humide, c'est normal. Prochaine vérif dans ${snoozeDays} j, comme prévu.`
-      : `Pas encore prévue : si c'est encore humide, c'est normal. On revérifiera dans ${snoozeDays} j au lieu de ${plannedIn}, sans changer son rythme.`
+      ? t.check.moist.earlyAsPlanned(snoozeDays)
+      : t.check.moist.earlySooner(snoozeDays, plannedIn)
     : nextEff !== currentEff
-      ? `Si c'est encore frais ou humide, reporte : Mind the Pot allongera automatiquement son intervalle à ${formatInterval(nextEff)}.`
-      : `Si c'est encore frais ou humide, reporte de ${snoozeDays} j sans culpabilité.`;
+      ? t.check.moist.lengthen(formatInterval(nextEff))
+      : t.check.moist.snooze(snoozeDays);
   // Une vérification en avance (depuis la fiche) n'enchaîne pas sur les plantes du jour.
   const showQueue = queue.length > 0 && !early;
 
@@ -105,8 +107,9 @@ export default function SoilCheckScreen() {
     busy.current = true;
     setFrozen(live);
     markDone(plant.id, 'water', { toast: false });
-    const t = useStore.getState().plants.find((p) => p.id === plant.id)?.tasks.find((x) => x.type === 'water');
-    setFeedback({ kind: 'done', text: t ? `Arrosée · prochaine vérif ${formatRelative(t.nextDue, today).toLowerCase()}` : 'Arrosée' });
+    const after = useStore.getState().plants.find((p) => p.id === plant.id)?.tasks.find((x) => x.type === 'water');
+    const f = tr().check.feedback;
+    setFeedback({ kind: 'done', text: after ? f.wateredNext(diffDays(today, after.nextDue)) : f.watered });
     goNext();
   };
 
@@ -116,13 +119,13 @@ export default function SoilCheckScreen() {
     setFrozen(live);
     const res = postpone(plant.id, 'water', days, { toast: false });
     if (res) {
+      const f = tr().check.feedback;
       setFeedback({
         kind: 'snoozed',
         text:
-          `Prochaine vérif dans ${res.days} jour${res.days > 1 ? 's' : ''} · ` +
-          (res.intervalAfter !== res.intervalBefore
-            ? `Nouvel intervalle : ${formatInterval(res.intervalAfter)}`
-            : `Rythme inchangé : ${formatInterval(res.intervalAfter)}`),
+          res.intervalAfter !== res.intervalBefore
+            ? f.snoozedNewInterval(res.days, formatInterval(res.intervalAfter))
+            : f.snoozedSameInterval(res.days, formatInterval(res.intervalAfter)),
       });
     }
     goNext();
@@ -136,12 +139,14 @@ export default function SoilCheckScreen() {
     busy.current = false;
   };
 
-  const otherDelay = () =>
-    Alert.alert('Reporter de combien ?', undefined, [
-      { text: '1 jour', onPress: () => snooze(1) },
-      { text: '5 jours', onPress: () => snooze(5) },
-      { text: '7 jours', onPress: () => snooze(7) },
+  const otherDelay = () => {
+    const ct = tr().check;
+    Alert.alert(ct.delayTitle, undefined, [
+      { text: ct.delayDays(1), onPress: () => snooze(1) },
+      { text: ct.delayDays(5), onPress: () => snooze(5) },
+      { text: ct.delayDays(7), onPress: () => snooze(7) },
     ], { cancelable: true });
+  };
 
   const tone = feedback?.kind === 'done'
     ? { bg: c.statusDoneContainer, fg: c.onStatusDoneContainer, icon: 'check_circle' }
@@ -150,7 +155,7 @@ export default function SoilCheckScreen() {
   return (
     <Screen scroll={false} gap={spacing.lg} contentContainerStyle={{ justifyContent: 'space-between' }}>
       <TopBar
-        left={<RoundButton icon="arrow_back" label="Retour à Aujourd'hui" onPress={() => router.back()} />}
+        left={<RoundButton icon="arrow_back" label={t.check.backToToday} onPress={() => router.back()} />}
         right={<ThemeToggle />}
       />
       <View style={{ gap: spacing.lg, flex: 1, justifyContent: 'center' }}>
@@ -161,11 +166,11 @@ export default function SoilCheckScreen() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Txt variant="labelLg">Mind the Pot · {formatTime(settings.notifHour, settings.notifMinute)}</Txt>
                 <Txt variant="labelSm" color="onSurfaceVariant">
-                  Aujourd&apos;hui
+                  {t.dates.today}
                 </Txt>
               </View>
               <Txt variant="bodyMd" color="onSurfaceVariant">
-                Vérifie la terre de ta {plant.name} et de {queue.length} autre{queue.length > 1 ? 's' : ''} plante{queue.length > 1 ? 's' : ''}.
+                {t.care.notif.checkMany(plant.name, queue.length)}
               </Txt>
             </View>
           </View>
@@ -177,7 +182,7 @@ export default function SoilCheckScreen() {
             <View style={{ flex: 1 }}>
               <Txt variant="headlineMd">{plant.name}</Txt>
               <Txt variant="bodyMd" color="onSurfaceVariant">
-                {plant.room} · {since === null ? 'Dernier arrosage inconnu' : since === 0 ? "Arrosée aujourd'hui" : `Dernier arrosage il y a ${since} j`}
+                {plant.room} · {since === null ? t.check.lastWateredUnknown : since === 0 ? t.check.wateredToday : t.check.lastWateredAgo(since)}
               </Txt>
             </View>
           </Pressable>
@@ -185,17 +190,17 @@ export default function SoilCheckScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
               <Icon name="touch_app" size={18} color={c.primary} />
               <Txt variant="labelLg" color="primary" style={{ flex: 1 }}>
-                Comment est la terre à 2 cm ?
+                {t.check.soilQuestion}
               </Txt>
               <Pressable
                 accessibilityRole="link"
-                accessibilityLabel="Guide : savoir si la terre est sèche"
+                accessibilityLabel={t.check.guideA11y}
                 hitSlop={10}
                 onPress={() => router.push({ pathname: '/guides/[id]', params: { id: 'verifier-terre' } })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                 <Icon name="book" size={14} color={c.onSurfaceVariant} />
                 <Txt variant="labelSm" color="onSurfaceVariant" style={{ textDecorationLine: 'underline' }}>
-                  Le guide
+                  {t.check.guideLink}
                 </Txt>
               </Pressable>
             </View>
@@ -203,8 +208,7 @@ export default function SoilCheckScreen() {
               {moistHint}
             </Txt>
             <Txt variant="labelSm" color="onSurfaceVariant">
-              Rythme actuel : {formatInterval(currentEff)}
-              {currentEff !== baseInterval ? ' (ajusté pour la saison)' : ''}
+              {t.check.currentRhythm(formatInterval(currentEff), currentEff !== baseInterval)}
             </Txt>
           </View>
           {feedback ? (
@@ -215,7 +219,7 @@ export default function SoilCheckScreen() {
               </Txt>
               <Pressable accessibilityRole="button" onPress={cancel} hitSlop={12}>
                 <Txt variant="labelLg" tint={tone.fg} style={{ textDecorationLine: 'underline' }}>
-                  Annuler
+                  {t.common.undo}
                 </Txt>
               </Pressable>
             </View>
@@ -224,11 +228,11 @@ export default function SoilCheckScreen() {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label="Sèche, j'arrose" icon="water_drop" onPress={water} disabled={!!feedback} />
-        <Button label={early ? `Encore humide, revoir dans ${snoozeDays} j` : `Encore humide, reporter (+${snoozeDays} j)`} icon="snooze" variant="outline" onPress={() => snooze()} disabled={!!feedback} />
+        <Button label={t.check.water} icon="water_drop" onPress={water} disabled={!!feedback} />
+        <Button label={early ? t.check.moistEarly(snoozeDays) : t.check.moistSnooze(snoozeDays)} icon="snooze" variant="outline" onPress={() => snooze()} disabled={!!feedback} />
         <Pressable accessibilityRole="button" onPress={otherDelay} disabled={!!feedback} style={{ alignSelf: 'center', padding: spacing.xs }}>
           <Txt variant="labelMd" color="onSurfaceVariant">
-            Autre délai
+            {t.check.otherDelay}
           </Txt>
         </Pressable>
       </View>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { formatShort, type DayKey } from '@/lib/dates';
 import { alpha } from '@/theme/colors';
 import { useAppTheme } from '@/theme/theme';
@@ -10,8 +11,6 @@ import { Txt } from './Txt';
 
 const PLOT = 112;
 const BAR = 18;
-
-const plural = (n: number) => `${n} soin${n > 1 ? 's' : ''}`;
 
 /**
  * Soins par semaine : une seule série, une seule couleur. Toucher une colonne affiche sa valeur
@@ -23,13 +22,14 @@ export function WeeklyBars({ data }: { data: { start: DayKey; count: number }[] 
   const max = Math.max(1, ...data.map((d) => d.count));
   const sel = data[selected] ?? data[data.length - 1];
   const isCurrent = selected === data.length - 1;
+  const t = tr().stats.bars;
 
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs }} accessibilityLiveRegion="polite">
-        <Txt variant="titleMd">{plural(sel.count)}</Txt>
+        <Txt variant="titleMd">{t.count(sel.count)}</Txt>
         <Txt variant="labelMd" color="onSurfaceVariant">
-          {isCurrent ? 'cette semaine' : `semaine du ${formatShort(sel.start)}`}
+          {isCurrent ? t.thisWeek : t.weekOf(formatShort(sel.start))}
         </Txt>
       </View>
       <View>
@@ -42,7 +42,7 @@ export function WeeklyBars({ data }: { data: { start: DayKey; count: number }[] 
                 key={d.start}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={`Semaine du ${formatShort(d.start)} : ${plural(d.count)}`}
+                accessibilityLabel={t.columnA11y(formatShort(d.start), d.count)}
                 onPress={() => setSelected(i)}
                 style={{ flex: 1, height: PLOT, alignItems: 'center', justifyContent: 'flex-end' }}>
                 {h > 0 ? (
@@ -67,7 +67,7 @@ export function WeeklyBars({ data }: { data: { start: DayKey; count: number }[] 
           {formatShort(data[0].start)}
         </Txt>
         <Txt variant="labelSm" color="onSurfaceVariant">
-          Cette semaine
+          {t.axisThisWeek}
         </Txt>
       </View>
     </View>

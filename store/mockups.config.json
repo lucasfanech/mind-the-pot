@@ -1,0 +1,843 @@
+{
+  "name": "Mind the Pot",
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "it",
+    "de",
+    "pt"
+  ],
+  "playLocales": {
+    "fr": "fr-FR",
+    "en": "en-US",
+    "es": "es-ES",
+    "it": "it-IT",
+    "de": "de-DE",
+    "pt": "pt-BR"
+  },
+  "raw": "store/raw",
+  "out": "store/play",
+  "icon": "assets/images/icon.png",
+  "playIcon": "assets/images/adaptive-icon.png",
+  "fonts": {
+    "display": "node_modules/@expo-google-fonts/fraunces/600SemiBold/Fraunces_600SemiBold.ttf",
+    "displayItalic": "node_modules/@expo-google-fonts/fraunces/600SemiBold_Italic/Fraunces_600SemiBold_Italic.ttf",
+    "body": "node_modules/@expo-google-fonts/commissioner/500Medium/Commissioner_500Medium.ttf",
+    "bodyBold": "node_modules/@expo-google-fonts/commissioner/600SemiBold/Commissioner_600SemiBold.ttf",
+    "mono": "node_modules/@expo-google-fonts/red-hat-mono/500Medium/RedHatMono_500Medium.ttf"
+  },
+  "theme": {
+    "parchment": "#FBF9F5",
+    "sage": "#E4ECEA",
+    "deep": "#003B37",
+    "teal": "#004642",
+    "tealContainer": "#DBE4E3",
+    "mint": "#93D2CC",
+    "ink": "#1B1C1A",
+    "inkMuted": "#3F4947"
+  },
+  "devicesToRender": [
+    "phone",
+    "tablet"
+  ],
+  "feature": {
+    "screen": "1-today.jpg"
+  },
+  "screens": [
+    {
+      "key": "today",
+      "file": "1-today.jpg",
+      "variant": "light",
+      "chips": [
+        {
+          "icon": "bell-outline",
+          "side": "right",
+          "y": 1283,
+          "tablet": {
+            "side": "right",
+            "y": 1348
+          }
+        }
+      ]
+    },
+    {
+      "key": "check",
+      "file": "2-check.jpg",
+      "variant": "dark",
+      "chips": [
+        {
+          "icon": "water-outline",
+          "side": "right",
+          "y": 710,
+          "tablet": {
+            "side": "right",
+            "y": 1390
+          }
+        }
+      ]
+    },
+    {
+      "key": "plant",
+      "file": "3-plant.jpg",
+      "variant": "light",
+      "chips": [
+        {
+          "icon": "sprout-outline",
+          "side": "left",
+          "y": 853,
+          "tablet": {
+            "side": "right",
+            "y": 949
+          }
+        }
+      ]
+    },
+    {
+      "key": "species",
+      "file": "4-species.jpg",
+      "variant": "sage",
+      "chips": [
+        {
+          "icon": "paw",
+          "side": "right",
+          "y": 1561,
+          "tablet": {
+            "side": "right",
+            "y": 892
+          }
+        }
+      ]
+    },
+    {
+      "key": "calendar",
+      "file": "5-calendar.jpg",
+      "variant": "light",
+      "chips": [
+        {
+          "icon": "calendar-check-outline",
+          "side": "left",
+          "y": 1635,
+          "tablet": {
+            "side": "left",
+            "y": 1312
+          }
+        }
+      ]
+    },
+    {
+      "key": "stats",
+      "file": "6-stats.jpg",
+      "variant": "dark",
+      "chips": [
+        {
+          "icon": "water-off-outline",
+          "side": "right",
+          "y": 746,
+          "tablet": {
+            "side": "right",
+            "y": 716
+          }
+        }
+      ]
+    },
+    {
+      "key": "guides",
+      "file": "7-guides.jpg",
+      "variant": "sage",
+      "chips": [
+        {
+          "icon": "book-open-variant",
+          "side": "right",
+          "y": 912,
+          "tablet": {
+            "side": "right",
+            "y": 1316
+          }
+        }
+      ]
+    },
+    {
+      "key": "sitter",
+      "file": "8-sitter.jpg",
+      "variant": "light",
+      "chips": [
+        {
+          "icon": "lock-outline",
+          "side": "left",
+          "y": 899,
+          "tablet": {
+            "side": "left",
+            "y": 1716
+          }
+        }
+      ]
+    }
+  ],
+  "copy": {
+    "fr": {
+      "today": {
+        "eyebrow": "Aujourd'hui",
+        "title": [
+          "Vérifie la terre,",
+          "pas le calendrier."
+        ],
+        "chips": [
+          {
+            "text": "Une seule notification",
+            "sub": "le matin, à ton heure"
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Rythme adaptatif",
+        "title": [
+          "Encore humide ?",
+          "On décale."
+        ],
+        "chips": [
+          {
+            "text": "Rythme ajusté tout seul",
+            "sub": "13 j → 17 j"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Fiche plante",
+        "title": [
+          "7 soins,",
+          "chacun son rythme."
+        ],
+        "chips": [
+          {
+            "text": "Engrais en pause l'hiver"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Catalogue",
+        "title": [
+          "55 fiches de soin,",
+          "même hors ligne."
+        ],
+        "chips": [
+          {
+            "text": "Toxicité pour les animaux"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Calendrier",
+        "title": [
+          "Ta semaine verte",
+          "en un coup d'œil."
+        ],
+        "chips": [
+          {
+            "text": "Fait, à faire, reporté"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Suivi",
+        "title": [
+          "Tes progrès,",
+          "sans pression."
+        ],
+        "chips": [
+          {
+            "text": "Arrosages évités",
+            "sub": "30 derniers jours"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Guides",
+        "title": [
+          "12 guides",
+          "pas à pas."
+        ],
+        "chips": [
+          {
+            "text": "Bouturer, rempoter"
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Plant-sitter",
+        "title": [
+          "En vacances ?",
+          "Confie tes plantes."
+        ],
+        "chips": [
+          {
+            "text": "Lien + code PIN",
+            "sub": "sans compte"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Arrose au bon moment,",
+          "sans y penser."
+        ]
+      }
+    },
+    "en": {
+      "today": {
+        "eyebrow": "Today",
+        "title": [
+          "Check the soil,",
+          "not the calendar."
+        ],
+        "chips": [
+          {
+            "text": "Just one notification",
+            "sub": "each morning, at your time",
+            "phone": {
+              "y": 1246
+            }
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Adaptive rhythm",
+        "title": [
+          "Still moist?",
+          "We'll wait."
+        ],
+        "chips": [
+          {
+            "text": "The rhythm adjusts itself",
+            "sub": "13 d → 17 d"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Plant profile",
+        "title": [
+          "7 kinds of care,",
+          "each on its own rhythm."
+        ],
+        "chips": [
+          {
+            "text": "Fertilizer pauses in winter"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Catalog",
+        "title": [
+          "55 care sheets,",
+          "even offline."
+        ],
+        "chips": [
+          {
+            "text": "Pet toxicity at a glance"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Calendar",
+        "title": [
+          "Your green week",
+          "at a glance."
+        ],
+        "chips": [
+          {
+            "text": "Done, to do, postponed"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "History",
+        "title": [
+          "Your progress,",
+          "no pressure."
+        ],
+        "chips": [
+          {
+            "text": "Waterings avoided",
+            "sub": "last 30 days"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Guides",
+        "title": [
+          "12 step-by-step",
+          "guides."
+        ],
+        "chips": [
+          {
+            "text": "Cuttings, repotting"
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Plant sitter",
+        "title": [
+          "Going away?",
+          "Hand over your plants."
+        ],
+        "chips": [
+          {
+            "text": "Link + PIN code",
+            "sub": "no account needed"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Water at the right time,",
+          "without thinking."
+        ]
+      }
+    },
+    "es": {
+      "today": {
+        "eyebrow": "Hoy",
+        "title": [
+          "Revisa la tierra,",
+          "no el calendario."
+        ],
+        "chips": [
+          {
+            "text": "Una sola notificación",
+            "sub": "por la mañana, a tu hora"
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Ritmo adaptable",
+        "title": [
+          "¿Aún húmeda?",
+          "Lo aplazamos."
+        ],
+        "chips": [
+          {
+            "text": "El ritmo se ajusta solo",
+            "sub": "13 d → 17 d"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Ficha de planta",
+        "title": [
+          "7 cuidados,",
+          "cada uno a su ritmo."
+        ],
+        "chips": [
+          {
+            "text": "Abono en pausa en invierno"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Catálogo",
+        "title": [
+          "55 fichas de cuidado,",
+          "incluso sin conexión."
+        ],
+        "chips": [
+          {
+            "text": "Toxicidad para mascotas"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Calendario",
+        "title": [
+          "Tu semana verde",
+          "de un vistazo."
+        ],
+        "chips": [
+          {
+            "text": "Hecho, pendiente, aplazado"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Historial",
+        "title": [
+          "Tus progresos,",
+          "sin presión."
+        ],
+        "chips": [
+          {
+            "text": "Riegos evitados",
+            "sub": "últimos 30 días"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Guías",
+        "title": [
+          "12 guías",
+          "paso a paso."
+        ],
+        "chips": [
+          {
+            "text": "Esquejes, trasplante"
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Cuidador",
+        "title": [
+          "¿Te vas de viaje?",
+          "Confía tus plantas."
+        ],
+        "chips": [
+          {
+            "text": "Enlace + código PIN",
+            "sub": "sin cuenta"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Riega en el momento justo,",
+          "sin pensarlo."
+        ]
+      }
+    },
+    "it": {
+      "today": {
+        "eyebrow": "Oggi",
+        "title": [
+          "Controlla la terra,",
+          "non il calendario."
+        ],
+        "chips": [
+          {
+            "text": "Una sola notifica",
+            "sub": "al mattino, alla tua ora"
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Ritmo adattivo",
+        "title": [
+          "Ancora umida?",
+          "Rimandiamo."
+        ],
+        "chips": [
+          {
+            "text": "Il ritmo si regola da solo",
+            "sub": "13 g → 17 g"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Scheda pianta",
+        "title": [
+          "7 cure,",
+          "ognuna col suo ritmo."
+        ],
+        "chips": [
+          {
+            "text": "Concime in pausa d'inverno"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Catalogo",
+        "title": [
+          "55 schede di cura,",
+          "anche offline."
+        ],
+        "chips": [
+          {
+            "text": "Tossicità per gli animali"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Calendario",
+        "title": [
+          "La tua settimana verde",
+          "a colpo d'occhio."
+        ],
+        "chips": [
+          {
+            "text": "Fatto, da fare, rimandato"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Storico",
+        "title": [
+          "I tuoi progressi,",
+          "senza pressione."
+        ],
+        "chips": [
+          {
+            "text": "Annaffiature evitate",
+            "sub": "ultimi 30 giorni"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Guide",
+        "title": [
+          "12 guide",
+          "passo passo."
+        ],
+        "chips": [
+          {
+            "text": "Talee, rinvaso"
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Plant sitter",
+        "title": [
+          "Parti?",
+          "Affida le tue piante."
+        ],
+        "chips": [
+          {
+            "text": "Link + codice PIN",
+            "sub": "senza account"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Annaffia al momento giusto,",
+          "senza pensarci."
+        ]
+      }
+    },
+    "de": {
+      "today": {
+        "eyebrow": "Heute",
+        "title": [
+          "Prüf die Erde,",
+          "nicht den Kalender."
+        ],
+        "chips": [
+          {
+            "text": "Nur eine Benachrichtigung",
+            "sub": "morgens, zu deiner Zeit"
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Lernender Rhythmus",
+        "title": [
+          "Noch feucht?",
+          "Dann später."
+        ],
+        "chips": [
+          {
+            "text": "Rhythmus passt sich an",
+            "sub": "13 T → 17 T"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Pflanzenprofil",
+        "title": [
+          "7 Pflegearten,",
+          "jede im eigenen Takt."
+        ],
+        "chips": [
+          {
+            "text": "Dünger pausiert im Winter"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Katalog",
+        "title": [
+          "55 Steckbriefe,",
+          "auch offline."
+        ],
+        "chips": [
+          {
+            "text": "Giftig für Haustiere?"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Kalender",
+        "title": [
+          "Deine grüne Woche",
+          "auf einen Blick."
+        ],
+        "chips": [
+          {
+            "text": "Erledigt, offen, verschoben"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Verlauf",
+        "title": [
+          "Dein Fortschritt,",
+          "ganz ohne Druck."
+        ],
+        "chips": [
+          {
+            "text": "Eingesparte Gießgänge",
+            "sub": "letzte 30 Tage"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Anleitungen",
+        "title": [
+          "12 Anleitungen",
+          "Schritt für Schritt."
+        ],
+        "chips": [
+          {
+            "text": "Stecklinge, Umtopfen"
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Pflanzensitter",
+        "title": [
+          "Urlaub?",
+          "Deine Pflanzen sind versorgt."
+        ],
+        "chips": [
+          {
+            "text": "Link + PIN-Code",
+            "sub": "ohne Konto"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Zur richtigen Zeit gießen,",
+          "ohne daran zu denken."
+        ]
+      }
+    },
+    "pt": {
+      "today": {
+        "eyebrow": "Hoje",
+        "title": [
+          "Confira a terra,",
+          "não o calendário."
+        ],
+        "chips": [
+          {
+            "text": "Uma única notificação",
+            "sub": "de manhã, no seu horário"
+          }
+        ]
+      },
+      "check": {
+        "eyebrow": "Ritmo adaptável",
+        "title": [
+          "Ainda úmida?",
+          "A gente adia."
+        ],
+        "chips": [
+          {
+            "text": "O ritmo se ajusta sozinho",
+            "sub": "13 d → 17 d"
+          }
+        ]
+      },
+      "plant": {
+        "eyebrow": "Ficha da planta",
+        "title": [
+          "7 cuidados,",
+          "cada um no seu ritmo."
+        ],
+        "chips": [
+          {
+            "text": "Adubo pausado no inverno"
+          }
+        ]
+      },
+      "species": {
+        "eyebrow": "Catálogo",
+        "title": [
+          "55 fichas de cuidado,",
+          "até offline."
+        ],
+        "chips": [
+          {
+            "text": "Toxicidade para pets"
+          }
+        ]
+      },
+      "calendar": {
+        "eyebrow": "Calendário",
+        "title": [
+          "Sua semana verde",
+          "num piscar de olhos."
+        ],
+        "chips": [
+          {
+            "text": "Feito, a fazer, adiado"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Histórico",
+        "title": [
+          "Seu progresso,",
+          "sem pressão."
+        ],
+        "chips": [
+          {
+            "text": "Regas evitadas",
+            "sub": "últimos 30 dias"
+          }
+        ]
+      },
+      "guides": {
+        "eyebrow": "Guias",
+        "title": [
+          "12 guias",
+          "passo a passo."
+        ],
+        "chips": [
+          {
+            "text": "Mudas, troca de vaso",
+            "phone": {
+              "y": 1468
+            }
+          }
+        ]
+      },
+      "sitter": {
+        "eyebrow": "Cuidador",
+        "title": [
+          "Vai viajar?",
+          "Suas plantas em boas mãos."
+        ],
+        "chips": [
+          {
+            "text": "Link + código PIN",
+            "sub": "sem conta"
+          }
+        ]
+      },
+      "feature": {
+        "title": [
+          "Regue na hora certa,",
+          "sem pensar nisso."
+        ]
+      }
+    }
+  },
+  "devices": {
+    "phone": {
+      "frameW": 800,
+      "top": 470
+    },
+    "tablet": {
+      "crop": 48,
+      "top": 770
+    }
+  }
+}

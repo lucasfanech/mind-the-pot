@@ -79,6 +79,11 @@ const MAP: Record<string, [McName, McName]> = {
   arrow_forward: ['arrow-right', 'arrow-right'],
   calendar_check: ['calendar-check-outline', 'calendar-check'],
   tip: ['lightbulb-on-outline', 'lightbulb-on'],
+  ad_off: ['advertisements-off', 'advertisements-off'],
+  privacy: ['shield-account-outline', 'shield-account'],
+  policy: ['file-document-outline', 'file-document'],
+  code: ['code-tags', 'code-tags'],
+  translate: ['translate', 'translate'],
 };
 
 export type IconName = keyof typeof MAP | 'potted_plant';

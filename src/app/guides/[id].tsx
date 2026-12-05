@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { onNaturalPause } from '@/ads/ads';
 import { Icon } from '@/components/Icon';
 import { Txt } from '@/components/Txt';
 import { Button, RoundButton, Screen, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { guideById } from '@/lib/guides';
 import { useStore } from '@/store/store';
 import { useUi } from '@/store/ui';
@@ -23,13 +25,14 @@ export default function GuideScreen() {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [overview, setOverview] = useState(false);
+  const t = tr();
 
   if (!guide) {
     return (
       <Screen>
-        <TopBar left={<RoundButton icon="arrow_back" label="Retour" onPress={() => router.back()} />} />
+        <TopBar left={<RoundButton icon="arrow_back" label={t.common.back} onPress={() => router.back()} />} />
         <Txt variant="bodyLg" color="onSurfaceVariant">
-          Ce guide n&apos;existe pas.
+          {t.guides.notFound}
         </Txt>
       </Screen>
     );
@@ -42,14 +45,16 @@ export default function GuideScreen() {
   const finish = () => {
     markGuideDone(guide.id);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    showToast(`Guide terminé : ${guide.title}`);
+    showToast(tr().guides.finished(guide.title));
     router.back();
+    // Fin d'un guide : une pause naturelle, seul moment où un interstitiel peut passer ici.
+    onNaturalPause();
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <Screen gap={spacing.lg} bottomSpace={spacing.lg}>
-        <TopBar left={<RoundButton icon="close" label="Fermer le guide" onPress={() => router.back()} />} right={<ThemeToggle />} />
+        <TopBar left={<RoundButton icon="close" label={t.guides.close} onPress={() => router.back()} />} right={<ThemeToggle />} />
 
         <View style={{ gap: spacing.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -57,7 +62,7 @@ export default function GuideScreen() {
               <Icon name={guide.icon} size={20} color={c.primary} />
             </View>
             <Txt variant="labelMd" color="onSurfaceVariant">
-              {total} étapes · {guide.minutes} min
+              {t.guides.meta(total, guide.minutes)}
             </Txt>
           </View>
           <Txt variant="headlineLg" accessibilityRole="header">
@@ -91,7 +96,7 @@ export default function GuideScreen() {
           </View>
         ) : (
           <View style={{ gap: spacing.lg }}>
-            <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={`Étape ${step + 1} sur ${total}`}>
+            <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={t.guides.stepOf(step + 1, total)}>
               {guide.steps.map((s, i) => (
                 <View key={s.title} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= step ? c.primary : c.surfaceContainerHigh }} />
               ))}
@@ -100,7 +105,7 @@ export default function GuideScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                 <StepNumber n={step + 1} active />
                 <Txt variant="labelMd" color="onSurfaceVariant">
-                  Étape {step + 1} sur {total}
+                  {t.guides.stepOf(step + 1, total)}
                 </Txt>
               </View>
               <Txt variant="headlineMd">{current.title}</Txt>
@@ -109,14 +114,14 @@ export default function GuideScreen() {
           </View>
         )}
 
-        <Button label={overview ? 'Revenir étape par étape' : 'Voir toutes les étapes'} icon="list" variant="ghost" size="sm" onPress={() => setOverview(!overview)} />
+        <Button label={overview ? t.guides.stepByStep : t.guides.showAll} icon="list" variant="ghost" size="sm" onPress={() => setOverview(!overview)} />
       </Screen>
 
       {!overview ? (
         <View style={{ flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.page, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.md }}>
-          <Button label="Précédent" variant="secondary" size="md" disabled={step === 0} onPress={() => setStep(step - 1)} style={{ flex: 1 }} />
+          <Button label={t.guides.previous} variant="secondary" size="md" disabled={step === 0} onPress={() => setStep(step - 1)} style={{ flex: 1 }} />
           <Button
-            label={last ? "C'est fait" : 'Suivant'}
+            label={last ? t.guides.done : t.guides.next}
             icon={last ? 'check' : 'arrow_forward'}
             size="md"
             onPress={last ? finish : () => setStep(step + 1)}

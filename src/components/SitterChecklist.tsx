@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { CARE_META } from '@/lib/care';
 import { formatTime } from '@/lib/dates';
 import type { SitterPlant } from '@/lib/sitter';
@@ -21,11 +22,12 @@ interface Props {
 /** Checklist du gardien pour un jour donné (maquette 08, côté gardien). */
 export function SitterChecklist({ plants, day, checks, onToggle }: Props) {
   const { c } = useAppTheme();
+  const t = tr().sitter;
   const items = plants.filter((p) => p.d[day]?.length);
   if (items.length === 0) {
     return (
       <Txt variant="bodyMd" color="onSurfaceVariant">
-        Rien à faire ce jour-là. Profite !
+        {t.nothingThatDay}
       </Txt>
     );
   }
@@ -35,7 +37,7 @@ export function SitterChecklist({ plants, day, checks, onToggle }: Props) {
         const key = `${day}:${p.n}`;
         const doneAt = checks[key];
         const d = doneAt ? new Date(doneAt) : null;
-        const cares = p.d[day].map((t) => CARE_META[t].label.toLowerCase()).join(', ');
+        const cares = t.careList(p.d[day].map((type) => CARE_META[type].label));
         return (
           <Pressable
             key={key}
@@ -60,12 +62,12 @@ export function SitterChecklist({ plants, day, checks, onToggle }: Props) {
                 </Txt>
                 {d ? (
                   <Txt variant="bodyMd" tint={c.statusDone}>
-                    Fait à {formatTime(d.getHours(), d.getMinutes())}
+                    {t.doneAt(formatTime(d.getHours(), d.getMinutes()))}
                   </Txt>
                 ) : (
                   <Txt variant="bodyMd" color="onSurfaceVariant">
                     {p.i}
-                    {p.i.toLowerCase().includes(cares) ? '' : ` · ${cares}`}
+                    {p.i.toLowerCase().includes(cares.toLowerCase()) ? '' : ` · ${cares}`}
                   </Txt>
                 )}
               </View>

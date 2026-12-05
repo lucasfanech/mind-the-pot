@@ -1,3 +1,4 @@
+import type { LangPref } from '../i18n/index.ts';
 import type { AccentName } from '../theme/colors.ts';
 import type { DayKey } from './dates.ts';
 
@@ -76,6 +77,8 @@ export interface Settings {
   eveningHour: number;
   ownerName: string;
   compactList: boolean;
+  /** Langue de l'interface : celle du téléphone ('system') ou une langue choisie dans les réglages. */
+  language: LangPref;
 }
 
 export interface SitterSession {

@@ -2,6 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tr, type Dict } from '@/i18n';
 import { alpha } from '@/theme/colors';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
@@ -9,13 +10,15 @@ import { radius, spacing } from '@/theme/typography';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
 
-const TABS: Record<string, { label: string; icon: string }> = {
-  index: { label: "Aujourd'hui", icon: 'today' },
-  plantes: { label: 'Plantes', icon: 'potted_plant' },
-  calendrier: { label: 'Calendrier', icon: 'calendar_month' },
-  suivi: { label: 'Suivi', icon: 'insights' },
-  reglages: { label: 'Réglages', icon: 'tune' },
+const TABS: Record<string, { icon: string }> = {
+  index: { icon: 'today' },
+  plantes: { icon: 'potted_plant' },
+  calendrier: { icon: 'calendar_month' },
+  suivi: { icon: 'insights' },
+  reglages: { icon: 'tune' },
 };
+
+const tabLabel = (name: string) => tr().common.tabs[name as keyof Dict['common']['tabs']] ?? name;
 
 /** Barre d'onglets persistante, dans la zone du pouce (maquettes 02, 04, 07, 09). */
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
@@ -44,7 +47,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={tab.label}
+            accessibilityLabel={tabLabel(route.name)}
             onPress={() => {
               if (!focused) navigateToTab(route.key);
             }}
@@ -59,7 +62,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             })}>
             <Icon name={tab.icon} size={22} color={color} filled={focused} />
             <Txt variant="labelSm" tint={color}>
-              {tab.label}
+              {tabLabel(route.name)}
             </Txt>
           </Pressable>
         );

@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Txt } from '@/components/Txt';
 import { Card, Dot, ListGroup, RoundButton, Screen, Section, Segmented, ThemeToggle, useTone, type Tone } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, calendarEntries, sortCalendarEntries, type CalendarEntry, type CalendarStatus } from '@/lib/care';
 import { addDays, formatLong, formatMonthYear, fromKey, startOfWeek, toKey, type DayKey } from '@/lib/dates';
 import { useStore } from '@/store/store';
@@ -13,8 +14,6 @@ import { alpha } from '@/theme/colors';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
 
-const WEEK_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const STATUS_LABEL: Record<CalendarStatus, string> = { todo: 'À faire', overdue: 'En retard', postponed: 'Reporté', done: 'Fait' };
 const STATUS_TONE: Record<CalendarStatus, Tone> = { todo: 'todo', overdue: 'overdue', postponed: 'postponed', done: 'done' };
 
 function useStatusColor() {
@@ -34,6 +33,7 @@ export default function CalendarScreen() {
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today));
+  const t = tr();
 
   const monthStart = toKey(new Date(cursor.year, cursor.month, 1));
   const gridStart = startOfWeek(monthStart);
@@ -69,7 +69,7 @@ export default function CalendarScreen() {
             {headerLabel}
           </Txt>
           <Txt variant="displayLg" accessibilityRole="header">
-            Calendrier
+            {t.calendar.title}
           </Txt>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
@@ -81,8 +81,8 @@ export default function CalendarScreen() {
               if (m === 'week') setWeekStart(startOfWeek(selected));
             }}
             options={[
-              { value: 'month', label: 'Mois' },
-              { value: 'week', label: 'Sem.' },
+              { value: 'month', label: t.calendar.month },
+              { value: 'week', label: t.calendar.week },
             ]}
           />
         </View>
@@ -90,7 +90,7 @@ export default function CalendarScreen() {
 
       <Card radiusSize="xxl" padding={spacing.md} gap={spacing.sm}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <RoundButton icon="chevron_left" label={mode === 'month' ? 'Mois précédent' : 'Semaine précédente'} variant="plain" size={32} onPress={() => (mode === 'month' ? shiftMonth(-1) : shiftWeek(-1))} />
+          <RoundButton icon="chevron_left" label={mode === 'month' ? t.calendar.prevMonth : t.calendar.prevWeek} variant="plain" size={32} onPress={() => (mode === 'month' ? shiftMonth(-1) : shiftWeek(-1))} />
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -99,13 +99,13 @@ export default function CalendarScreen() {
               setWeekStart(startOfWeek(today));
               setSelected(today);
             }}>
-            <Txt variant="labelLg">{mode === 'month' ? headerLabel : `Semaine du ${formatLong(weekStart).toLowerCase()}`}</Txt>
+            <Txt variant="labelLg">{mode === 'month' ? headerLabel : t.calendar.weekOf(formatLong(weekStart))}</Txt>
           </Pressable>
-          <RoundButton icon="chevron_right" label={mode === 'month' ? 'Mois suivant' : 'Semaine suivante'} variant="plain" size={32} onPress={() => (mode === 'month' ? shiftMonth(1) : shiftWeek(1))} />
+          <RoundButton icon="chevron_right" label={mode === 'month' ? t.calendar.nextMonth : t.calendar.nextWeek} variant="plain" size={32} onPress={() => (mode === 'month' ? shiftMonth(1) : shiftWeek(1))} />
         </View>
 
         <View style={{ flexDirection: 'row' }}>
-          {WEEK_LETTERS.map((l, i) => (
+          {t.dates.weekLetters.map((l, i) => (
             <Txt key={i} variant="labelSm" color="onSurfaceVariant" center style={{ flex: 1 }}>
               {l}
             </Txt>
@@ -159,7 +159,7 @@ function DayCell({ day, today, selected, outside, entries, onPress }: { day: Day
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${formatLong(day)}${entries.length ? `, ${entries.length} soin${entries.length > 1 ? 's' : ''}` : ''}`}
+      accessibilityLabel={tr().calendar.dayA11y(formatLong(day), entries.length)}
       onPress={onPress}
       style={{ flex: 1, alignItems: 'center' }}>
       <View
@@ -190,13 +190,14 @@ function DayCell({ day, today, selected, outside, entries, onPress }: { day: Day
 function Legend() {
   const { c, dark } = useAppTheme();
   const color = useStatusColor();
+  const t = tr().calendar;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: dark ? c.outlineVariant : alpha(c.outlineVariant, 0.4) }}>
       {(['todo', 'overdue', 'postponed', 'done'] as CalendarStatus[]).map((s) => (
         <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Dot color={color(s)} size={8} />
           <Txt variant="labelSm" color="onSurfaceVariant">
-            {s === 'overdue' ? 'Retard' : STATUS_LABEL[s]}
+            {s === 'overdue' ? t.legendOverdue : t.status[s]}
           </Txt>
         </View>
       ))}
@@ -209,7 +210,7 @@ function StatusPill({ status }: { status: CalendarStatus }) {
   return (
     <View style={{ paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.full, backgroundColor: t.bg }}>
       <Txt variant="labelSm" tint={t.fg}>
-        {STATUS_LABEL[status]}
+        {tr().calendar.status[status]}
       </Txt>
     </View>
   );
@@ -218,21 +219,22 @@ function StatusPill({ status }: { status: CalendarStatus }) {
 function DayBreakdown({ day, list, compactEmpty }: { day: DayKey; list: CalendarEntry[]; compactEmpty?: boolean }) {
   const { c } = useAppTheme();
   const color = useStatusColor();
+  const t = tr().calendar;
   if (compactEmpty && list.length === 0) {
     return (
       <Txt variant="labelMd" color="onSurfaceVariant">
-        {formatLong(day)} · rien de prévu
+        {t.nothingPlanned(formatLong(day))}
       </Txt>
     );
   }
   return (
     <Section>
       <Txt variant="titleMd" accessibilityRole="header">
-        {formatLong(day)} · {list.length} soin{list.length > 1 ? 's' : ''}
+        {t.dayTitle(formatLong(day), list.length)}
       </Txt>
       {list.length === 0 ? (
         <Txt variant="bodyMd" color="onSurfaceVariant">
-          Journée calme : aucun soin prévu.
+          {t.calmDay}
         </Txt>
       ) : (
         <ListGroup>

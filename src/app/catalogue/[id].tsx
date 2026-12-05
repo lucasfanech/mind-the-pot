@@ -2,12 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { onNaturalPause } from '@/ads/ads';
 import { GuideLinks } from '@/components/GuideLinks';
 import { Icon } from '@/components/Icon';
 import { PlantAvatar } from '@/components/PlantAvatar';
 import { PetNote, SeasonStrip, SpeciesFacts } from '@/components/SpeciesInfo';
 import { Txt } from '@/components/Txt';
 import { Button, Card, ListGroup, RoundButton, Screen, Section, SectionHeader, Tag, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, CARE_TYPES } from '@/lib/care';
 import { formatInterval, monthOf } from '@/lib/dates';
 import { guidesFor } from '@/lib/guides';
@@ -25,25 +27,39 @@ export default function SpeciesScreen() {
   const today = useToday();
   const { c } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const t = tr();
 
   if (!species) {
     return (
       <Screen>
-        <TopBar left={<RoundButton icon="arrow_back" label="Retour" onPress={() => router.back()} />} />
+        <TopBar left={<RoundButton icon="arrow_back" label={t.common.back} onPress={() => router.back()} />} />
         <Txt variant="bodyLg" color="onSurfaceVariant">
-          Cette fiche n&apos;existe pas.
+          {t.catalogue.notFound}
         </Txt>
       </Screen>
     );
   }
 
   const owned = plants.filter((p) => speciesForPlant(p)?.id === species.id);
-  const care = CARE_TYPES.filter((t) => species.intervals[t]) as CareType[];
+  const care = CARE_TYPES.filter((type) => species.intervals[type]) as CareType[];
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <Screen gap={spacing.lg} bottomSpace={96}>
-        <TopBar left={<RoundButton icon="arrow_back" label="Retour au catalogue" onPress={() => router.back()} />} right={<ThemeToggle />} />
+        <TopBar
+          left={
+            <RoundButton
+              icon="arrow_back"
+              label={t.catalogue.backToCatalogue}
+              onPress={() => {
+                router.back();
+                // Fiche lue puis refermée : pause naturelle (le rythme décide s'il y a une pub).
+                onNaturalPause();
+              }}
+            />
+          }
+          right={<ThemeToggle />}
+        />
 
         <View style={{ gap: spacing.md }}>
           <PlantAvatar seed={species.id} uri={species.imageUrl} width="100%" height={180} rounded={radius.xxl} />
@@ -58,15 +74,15 @@ export default function SpeciesScreen() {
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
             <Tag label={CATEGORY_META[species.category].label} />
-            {species.tags?.map((t) => (
-              <Tag key={t} label={t} />
+            {species.tags?.map((tag) => (
+              <Tag key={tag} label={tag} />
             ))}
           </View>
         </View>
 
         {owned.length > 0 ? (
           <Section>
-            <SectionHeader title="Dans tes plantes" small />
+            <SectionHeader title={t.catalogue.inYourPlants} small />
             <ListGroup>
               {owned.map((p) => (
                 <Pressable
@@ -96,34 +112,34 @@ export default function SpeciesScreen() {
         <Card variant="low" padding={spacing.md} gap={spacing.xs}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
             <Icon name="water_drop" size={18} color={c.primary} />
-            <Txt variant="titleMd">Arrosage</Txt>
+            <Txt variant="titleMd">{CARE_META.water.label}</Txt>
           </View>
           <Txt variant="bodyMd">{species.water}</Txt>
           {species.intervals.water ? (
             <Txt variant="labelMd" color="onSurfaceVariant">
-              Point de départ : tous les {formatInterval(species.intervals.water)}, ajusté ensuite à ce que tu observes.
+              {t.catalogue.waterStart(formatInterval(species.intervals.water))}
             </Txt>
           ) : null}
         </Card>
 
         {species.sow || species.harvest ? (
           <Section>
-            <SectionHeader title="Calendrier" />
+            <SectionHeader title={t.catalogue.calendar} />
             <SeasonStrip species={species} month={monthOf(today) + 1} />
           </Section>
         ) : null}
 
         <Section>
-          <SectionHeader title="Rythmes de départ" />
+          <SectionHeader title={t.catalogue.startingRhythms} />
           <ListGroup>
-            {care.map((t) => (
-              <View key={t} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md }}>
+            {care.map((type) => (
+              <View key={type} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <Icon name={CARE_META[t].icon} size={18} color={c.primary} />
-                  <Txt variant="bodyLg">{CARE_META[t].label}</Txt>
+                  <Icon name={CARE_META[type].icon} size={18} color={c.primary} />
+                  <Txt variant="bodyLg">{CARE_META[type].label}</Txt>
                 </View>
                 <Txt variant="monoMd" tint={c.primary}>
-                  {formatInterval(species.intervals[t]!)}
+                  {formatInterval(species.intervals[type]!)}
                 </Txt>
               </View>
             ))}
@@ -141,14 +157,14 @@ export default function SpeciesScreen() {
 
         {species.source === 'trefle' ? (
           <Txt variant="labelSm" color="onSurfaceVariant">
-            Fiche estimée à partir des données botaniques de Trefle (trefle.io, licence CC BY 4.0) et des fiches du catalogue. Photo : source indiquée sur Trefle.
+            {t.catalogue.trefleSource}
           </Txt>
         ) : null}
       </Screen>
 
       <View style={{ position: 'absolute', left: spacing.page, right: spacing.page, bottom: insets.bottom + spacing.lg }}>
         <Button
-          label={owned.length > 0 ? 'En ajouter une autre' : 'Ajouter à mes plantes'}
+          label={owned.length > 0 ? t.catalogue.addAnother : t.catalogue.addToPlants}
           icon="add"
           onPress={() => router.push({ pathname: '/plante/edit', params: { species: species.id } })}
           style={{ elevation: 3 }}

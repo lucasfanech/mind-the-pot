@@ -7,6 +7,7 @@ import { PlantAvatar } from '@/components/PlantAvatar';
 import { EmptyPlants } from '@/components/states';
 import { Txt } from '@/components/Txt';
 import { Chip, ListGroup, RoundButton, Screen, ThemeToggle } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, effectiveInterval, nextDueOf } from '@/lib/care';
 import { diffDays, formatDue, formatInterval } from '@/lib/dates';
 import { GUIDES } from '@/lib/guides';
@@ -30,6 +31,7 @@ export default function PlantsScreen() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const t = tr().plants.list;
 
   const rooms = useMemo(() => {
     const counts = new Map<string, number>();
@@ -63,21 +65,21 @@ export default function PlantsScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View>
           <Txt variant="displayLg" accessibilityRole="header">
-            Mes plantes
+            {t.title}
           </Txt>
           <Txt variant="bodyMd" color="onSurfaceVariant" tabular>
-            {plants.length} plante{plants.length > 1 ? 's' : ''} · {rooms.length} pièce{rooms.length > 1 ? 's' : ''}
+            {t.summary(plants.length, rooms.length)}
           </Txt>
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.xs }}>
           <ThemeToggle />
-          <RoundButton icon="add" label="Ajouter une plante" variant="primary" onPress={() => router.push('/plante/edit')} />
+          <RoundButton icon="add" label={t.add} variant="primary" onPress={() => router.push('/plante/edit')} />
         </View>
       </View>
 
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <EntryCard icon="book" title="Catalogue" subtitle={`${SPECIES.length} fiches de soin`} onPress={() => router.push('/catalogue')} />
-        <EntryCard icon="school" title="Guides" subtitle={`${GUIDES.length} pas à pas`} onPress={() => router.push('/guides')} />
+        <EntryCard icon="book" title={t.catalogue} subtitle={t.catalogueCount(SPECIES.length)} onPress={() => router.push('/catalogue')} />
+        <EntryCard icon="school" title={t.guides} subtitle={t.guidesCount(GUIDES.length)} onPress={() => router.push('/guides')} />
       </View>
 
       {plants.length === 0 ? (
@@ -91,9 +93,9 @@ export default function PlantsScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder={`Rechercher parmi ${plants.length} plantes ou tags…`}
+              placeholder={t.searchPlaceholder(plants.length)}
               placeholderTextColor={alpha(c.onSurfaceVariant, 0.8)}
-              accessibilityLabel="Rechercher une plante"
+              accessibilityLabel={t.searchLabel}
               returnKeyType="search"
               selectionColor={c.primary}
               style={[
@@ -113,7 +115,7 @@ export default function PlantsScreen() {
           </View>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs, paddingRight: spacing.page }} style={{ marginRight: -spacing.page }}>
-            <Chip label={`Toutes (${plants.length})`} selected={isSel({ kind: 'all' })} onPress={() => setFilter({ kind: 'all' })} />
+            <Chip label={t.filterAll(plants.length)} selected={isSel({ kind: 'all' })} onPress={() => setFilter({ kind: 'all' })} />
             {rooms.map(([room, n]) => (
               <Chip key={room} label={`${room} (${n})`} selected={isSel({ kind: 'room', value: room })} onPress={() => setFilter(isSel({ kind: 'room', value: room }) ? { kind: 'all' } : { kind: 'room', value: room })} />
             ))}
@@ -130,14 +132,14 @@ export default function PlantsScreen() {
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.xs }}>
               <Icon name={compact ? 'view_comfy' : 'view_compact'} size={16} color={c.onSurfaceVariant} />
               <Txt variant="labelMd" color="onSurfaceVariant">
-                {compact ? 'Vue confortable' : 'Vue compacte'}
+                {compact ? t.viewComfortable : t.viewCompact}
               </Txt>
             </Pressable>
           </View>
 
           {groups.length === 0 ? (
             <Txt variant="bodyMd" color="onSurfaceVariant">
-              Aucune plante ne correspond à « {query} ».
+              {t.noMatch(query)}
             </Txt>
           ) : null}
 
@@ -155,7 +157,7 @@ export default function PlantsScreen() {
                   </Txt>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
                     <Txt variant="labelMd" color="onSurfaceVariant" tabular>
-                      {g.plants.length} plante{g.plants.length > 1 ? 's' : ''}
+                      {t.roomCount(g.plants.length)}
                     </Txt>
                     <Icon name={closed ? 'expand_more' : 'expand_less'} size={18} color={c.onSurfaceVariant} />
                   </View>
@@ -212,11 +214,15 @@ function PlantRow({ plant, today, seasonal, compact }: { plant: Plant; today: st
   const next = nextDueOf(plant, today, seasonal);
   const delta = next ? diffDays(today, next.nextDue) : null;
   const dueColor = delta === null ? c.onSurfaceVariant : delta < 0 ? c.statusOverdue : delta === 0 ? c.primary : c.onSurfaceVariant;
-  const water = plant.tasks.find((t) => t.type === 'water' && t.enabled);
+  const water = plant.tasks.find((x) => x.type === 'water' && x.enabled);
   const rhythmTask = water ?? next;
-  const rhythm = rhythmTask
-    ? `${rhythmTask.type === 'water' ? 'Rythme' : CARE_META[rhythmTask.type].label} ${formatInterval(effectiveInterval(rhythmTask, today, seasonal))}`
-    : 'Aucun rappel';
+  const t = tr().plants.list;
+  const interval = rhythmTask ? formatInterval(effectiveInterval(rhythmTask, today, seasonal)) : '';
+  const rhythm = !rhythmTask
+    ? t.noReminder
+    : rhythmTask.type === 'water'
+      ? t.rhythm(interval)
+      : t.careRhythm(CARE_META[rhythmTask.type].label, interval);
   const subtitle = `${plant.tags[0] ?? plant.location ?? plant.room} · ${rhythm}`;
 
   return (

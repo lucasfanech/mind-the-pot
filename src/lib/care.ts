@@ -1,5 +1,6 @@
 // Logique de soins : rythme adaptatif, saisons, échéances, projection calendrier.
 // Module pur (aucune dépendance React) pour pouvoir le tester avec `npm test`.
+import { tr } from '../i18n/index.ts';
 import { addDays, diffDays, monthOf, timeOfIso, toKey, type DayKey } from './dates.ts';
 import type { CareLog, CareTask, CareType, Plant } from './types.ts';
 
@@ -18,15 +19,28 @@ export interface CareMeta {
   winterPause: boolean;
 }
 
+/** Libellés relus dans la langue courante à chaque accès. */
+function meta(type: CareType, m: Omit<CareMeta, 'label' | 'doneLabel'>): CareMeta {
+  return {
+    ...m,
+    get label() {
+      return tr().care.labels[type];
+    },
+    get doneLabel() {
+      return tr().care.done[type];
+    },
+  };
+}
+
 export const CARE_META: Record<CareType, CareMeta> = {
-  water: { label: 'Arrosage', icon: 'water_drop', doneLabel: 'Arrosée', defaultInterval: 10, seasonal: true, winterPause: false },
-  fertilize: { label: 'Engrais', icon: 'eco', doneLabel: 'Engrais donné', defaultInterval: 30, seasonal: false, winterPause: true },
-  mist: { label: 'Brumisation', icon: 'humidity_low', doneLabel: 'Brumisée', defaultInterval: 3, seasonal: true, winterPause: false },
-  rotate: { label: 'Rotation', icon: 'autorenew', doneLabel: 'Tournée vers la lumière', defaultInterval: 14, seasonal: false, winterPause: false },
-  prune: { label: 'Taille', icon: 'content_cut', doneLabel: 'Taillée', defaultInterval: 90, seasonal: false, winterPause: false },
-  repot: { label: 'Rempotage', icon: 'potted_plant', doneLabel: 'Rempotée', defaultInterval: 365, seasonal: false, winterPause: false },
+  water: meta('water', { icon: 'water_drop', defaultInterval: 10, seasonal: true, winterPause: false }),
+  fertilize: meta('fertilize', { icon: 'eco', defaultInterval: 30, seasonal: false, winterPause: true }),
+  mist: meta('mist', { icon: 'humidity_low', defaultInterval: 3, seasonal: true, winterPause: false }),
+  rotate: meta('rotate', { icon: 'autorenew', defaultInterval: 14, seasonal: false, winterPause: false }),
+  prune: meta('prune', { icon: 'content_cut', defaultInterval: 90, seasonal: false, winterPause: false }),
+  repot: meta('repot', { icon: 'potted_plant', defaultInterval: 365, seasonal: false, winterPause: false }),
   // La saison de récolte vient de la fiche (mois actifs de la tâche), pas de l'hiver.
-  harvest: { label: 'Récolte', icon: 'harvest', doneLabel: 'Récolte faite', defaultInterval: 4, seasonal: false, winterPause: false },
+  harvest: meta('harvest', { icon: 'harvest', defaultInterval: 4, seasonal: false, winterPause: false }),
 };
 
 /** Mois 1–12 dans la plage [début, fin], qui peut chevaucher la fin d'année. */
@@ -56,8 +70,8 @@ export function seasonFactor(day: DayKey, seasonalAdjust: boolean): number {
 export function seasonLabel(day: DayKey, seasonalAdjust: boolean): string | null {
   if (!seasonalAdjust) return null;
   const s = seasonOf(day);
-  if (s === 'winter') return 'Hiver (-30 %)';
-  if (s === 'summer') return 'Été (+15 %)';
+  if (s === 'winter') return tr().care.seasonWinter;
+  if (s === 'summer') return tr().care.seasonSummer;
   return null;
 }
 
@@ -331,27 +345,26 @@ export function plantsDueOn(plants: Plant[], day: DayKey, seasonalAdjust: boolea
 
 export function groupedNotificationBody(due: { plant: Plant; types: CareType[] }[]): string | null {
   if (due.length === 0) return null;
+  const t = tr().care.notif;
   const watering = due.filter((d) => d.types.includes('water'));
   const first = (watering[0] ?? due[0]).plant.name;
   if (due.length === 1) {
     const only = due[0];
-    if (only.types.includes('water')) return `Vérifie la terre de ta ${first}. Encore humide ? On décale sans souci.`;
-    return `${first} : ${CARE_META[only.types[0]].label.toLowerCase()} prévu aujourd'hui.`;
+    if (only.types.includes('water')) return t.checkOne(first);
+    return t.careOne(first, CARE_META[only.types[0]].label);
   }
-  const others = due.length - 1;
-  if (watering.length > 0) {
-    return `Vérifie la terre de ta ${first} et de ${others} autre${others > 1 ? 's' : ''} plante${others > 1 ? 's' : ''}.`;
-  }
-  return `Bonjour ! ${due.length} plantes aimeraient un petit soin aujourd'hui.`;
+  if (watering.length > 0) return t.checkMany(first, due.length - 1);
+  return t.careMany(due.length);
 }
 
 /** Rappel du soir : seulement si un soin du jour n'a pas encore été fait. Ton calme, report possible. */
 export function eveningNotificationBody(due: { plant: Plant; types: CareType[] }[]): string | null {
   if (due.length === 0) return null;
+  const t = tr().care.notif;
   if (due.length === 1) {
     const only = due[0];
-    if (only.types.includes('water')) return `La terre de ta ${only.plant.name} n'a pas encore été vérifiée aujourd'hui. Deux secondes suffisent.`;
-    return `${only.plant.name} : ${CARE_META[only.types[0]].label.toLowerCase()} encore à faire aujourd'hui. Tu peux aussi reporter.`;
+    if (only.types.includes('water')) return t.eveningCheckOne(only.plant.name);
+    return t.eveningCareOne(only.plant.name, CARE_META[only.types[0]].label);
   }
-  return `Il reste ${due.length} plantes à regarder aujourd'hui. Pas de pression : un report, c'est aussi une réponse.`;
+  return t.eveningMany(due.length);
 }

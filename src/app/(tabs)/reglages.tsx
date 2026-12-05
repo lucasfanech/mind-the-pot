@@ -1,24 +1,30 @@
 import Constants from 'expo-constants';
+import { useLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
 
+import { debugResetConsent, debugShowInterstitial, showPrivacyOptions, useAds } from '@/ads/ads';
+import { openSubscriptionManagement } from '@/billing/billing';
 import { Icon } from '@/components/Icon';
 import { Txt } from '@/components/Txt';
 import { ListGroup, PillToggle, Screen, Section, SectionHeader, Segmented, Stepper, ThemeToggle } from '@/components/ui';
+import { LANG_NAMES, LANGS, resolveLang, tr, type LangPref } from '@/i18n';
 import { formatTime } from '@/lib/dates';
+import { PRIVACY_POLICY_URL } from '@/lib/legal';
 import { requestPermission } from '@/lib/notifications';
 import type { ThemeMode } from '@/lib/types';
-import { ACCENT_NAMES, ACCENTS, paletteFor } from '@/theme/colors';
+import { ACCENT_NAMES, paletteFor } from '@/theme/colors';
 import { useStore } from '@/store/store';
 import { useUi } from '@/store/ui';
 import { useAppTheme } from '@/theme/theme';
-import { spacing } from '@/theme/typography';
+import { radius, spacing } from '@/theme/typography';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Pastilles de couleur d'accent : la couleur affichée suit le mode clair/sombre courant. */
 function AccentPicker() {
+  const t = tr().settings.appearance;
   const accent = useStore((s) => s.settings.accent);
   const update = useStore((s) => s.updateSettings);
   const { c, dark } = useAppTheme();
@@ -26,7 +32,7 @@ function AccentPicker() {
     <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
         <Icon name="palette" size={20} color={c.primary} />
-        <Txt variant="titleMd">Couleur d&apos;accent</Txt>
+        <Txt variant="titleMd">{t.accent}</Txt>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {ACCENT_NAMES.map((name) => {
@@ -37,7 +43,7 @@ function AccentPicker() {
               key={name}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={`Accent ${ACCENTS[name].label}`}
+              accessibilityLabel={t.accentA11y(t.accents[name])}
               onPress={() => update({ accent: name })}
               hitSlop={4}
               style={{ alignItems: 'center', gap: spacing.xs, minWidth: 52 }}>
@@ -55,12 +61,74 @@ function AccentPicker() {
                 </View>
               </View>
               <Txt variant="labelSm" tint={selected ? c.onSurface : c.onSurfaceVariant}>
-                {ACCENTS[name].label}
+                {t.accents[name]}
               </Txt>
             </Pressable>
           );
         })}
       </View>
+    </View>
+  );
+}
+
+const LANG_OPTIONS: readonly LangPref[] = ['system', ...LANGS];
+
+/**
+ * Langue de l'interface : celle du téléphone, ou l'une des six langues, chacune écrite dans sa propre langue.
+ * La racine remonte l'arbre quand la langue change : tout l'écran se réaffiche dans la nouvelle langue.
+ */
+function LanguagePicker() {
+  const t = tr().settings.appearance;
+  const language = useStore((s) => s.settings.language);
+  const update = useStore((s) => s.updateSettings);
+  const locales = useLocales();
+  const { c } = useAppTheme();
+  const [open, setOpen] = useState(false);
+  // Langue que donnerait l'option « téléphone » (la langue courante quand elle est choisie).
+  const phoneLang = resolveLang('system', locales.map((l) => l.languageCode));
+  const label = (pref: LangPref) => (pref === 'system' ? t.languageSystem(LANG_NAMES[phoneLang]) : LANG_NAMES[pref]);
+  return (
+    <View>
+      <Row
+        title={t.language}
+        subtitle={label(language)}
+        icon="translate"
+        onPress={() => setOpen(!open)}
+        right={<Icon name={open ? 'expand_less' : 'expand_more'} size={20} color={c.onSurfaceVariant} />}
+      />
+      {open ? (
+        <View accessibilityRole="radiogroup" style={{ paddingHorizontal: spacing.sm, paddingBottom: spacing.sm }}>
+          {LANG_OPTIONS.map((pref) => {
+            const selected = pref === language;
+            return (
+              <Pressable
+                key={pref}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setOpen(false);
+                  if (!selected) update({ language: pref });
+                }}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: spacing.sm,
+                  minHeight: 44,
+                  paddingLeft: spacing.md + 20,
+                  paddingRight: spacing.xs,
+                  borderRadius: radius.md,
+                  backgroundColor: pressed ? c.surfaceContainerLow : 'transparent',
+                })}>
+                <Txt variant="bodyMd" tint={selected ? c.onSurface : c.onSurfaceVariant} style={{ flex: 1 }}>
+                  {label(pref)}
+                </Txt>
+                {selected ? <Icon name="check" size={20} color={c.primary} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -93,11 +161,18 @@ function Row({ title, subtitle, right, icon, iconColor, onPress }: { title: stri
 }
 
 export default function SettingsScreen() {
+  const t = tr();
+  const ts = t.settings;
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
   const loadSamples = useStore((s) => s.loadSamples);
   const resetAll = useStore((s) => s.resetAll);
   const plantCount = useStore((s) => s.plants.length);
+  const plusActive = useStore((s) => s.plusActive);
+  const plusEntitled = useStore((s) => s.plusEntitled);
+  const plusSimulated = useStore((s) => s.plusSimulated);
+  const setPlusSimulated = useStore((s) => s.setPlusSimulated);
+  const privacyRequired = useAds((s) => s.privacyRequired);
   const showToast = useUi((s) => s.showToast);
   const { c } = useAppTheme();
   const [timeOpen, setTimeOpen] = useState(false);
@@ -110,9 +185,9 @@ export default function SettingsScreen() {
     const granted = await requestPermission();
     update({ notificationsEnabled: granted });
     if (!granted) {
-      Alert.alert('Notifications bloquées', 'Active les notifications de Mind the Pot dans les réglages Android pour recevoir le rappel du matin.', [
-        { text: 'Plus tard', style: 'cancel' },
-        { text: 'Ouvrir les réglages', onPress: () => Linking.openSettings() },
+      Alert.alert(ts.reminders.blockedTitle, ts.reminders.blockedBody, [
+        { text: ts.reminders.later, style: 'cancel' },
+        { text: ts.reminders.openSettings, onPress: () => Linking.openSettings() },
       ]);
     }
   };
@@ -121,31 +196,25 @@ export default function SettingsScreen() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Txt variant="displayLg" accessibilityRole="header">
-          Réglages
+          {ts.title}
         </Txt>
         <ThemeToggle />
       </View>
 
       <Section>
-        <SectionHeader title="Rappels calmes" small />
+        <SectionHeader title={ts.reminders.header} small />
         <ListGroup>
           <View>
             <Row
-              title="Notification groupée"
-              subtitle={
-                !settings.notificationsEnabled
-                  ? 'Désactivée : rien ne sonne'
-                  : settings.eveningReminder
-                    ? '2 notifs par jour maximum : matin, et soir si besoin'
-                    : '1 seule notif par jour maximum'
-              }
+              title={ts.reminders.grouped}
+              subtitle={!settings.notificationsEnabled ? ts.reminders.off : settings.eveningReminder ? ts.reminders.twicePerDay : ts.reminders.oncePerDay}
               onPress={() => setTimeOpen(!timeOpen)}
               right={
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                   <Txt variant="monoMd" tint={settings.notificationsEnabled ? c.primary : c.onSurfaceVariant}>
                     {formatTime(settings.notifHour, settings.notifMinute)}
                   </Txt>
-                  <PillToggle label="Notification groupée" value={settings.notificationsEnabled} onChange={toggleNotifications} />
+                  <PillToggle label={ts.reminders.grouped} value={settings.notificationsEnabled} onChange={toggleNotifications} />
                 </View>
               }
             />
@@ -153,15 +222,30 @@ export default function SettingsScreen() {
               <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Txt variant="labelMd" color="onSurfaceVariant">
-                    Heure
+                    {ts.reminders.hour}
                   </Txt>
-                  <Stepper label="Heure" value={settings.notifHour} min={5} max={22} format={(v) => `${pad(v)} h`} onChange={(v) => update({ notifHour: v })} />
+                  <Stepper
+                    label={ts.reminders.hour}
+                    value={settings.notifHour}
+                    min={5}
+                    max={22}
+                    format={(v) => ts.reminders.hourValue(pad(v))}
+                    onChange={(v) => update({ notifHour: v })}
+                  />
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Txt variant="labelMd" color="onSurfaceVariant">
-                    Minutes
+                    {ts.reminders.minutes}
                   </Txt>
-                  <Stepper label="Minutes" value={settings.notifMinute} min={0} max={45} step={15} format={(v) => `${pad(v)} min`} onChange={(v) => update({ notifMinute: v })} />
+                  <Stepper
+                    label={ts.reminders.minutes}
+                    value={settings.notifMinute}
+                    min={0}
+                    max={45}
+                    step={15}
+                    format={(v) => ts.reminders.minuteValue(pad(v))}
+                    onChange={(v) => update({ notifMinute: v })}
+                  />
                 </View>
               </View>
             ) : null}
@@ -169,8 +253,8 @@ export default function SettingsScreen() {
           {settings.notificationsEnabled ? (
             <View>
               <Row
-                title="Rappel du soir"
-                subtitle="Seulement si un soin du jour reste à faire"
+                title={ts.reminders.evening}
+                subtitle={ts.reminders.eveningSubtitle}
                 icon="night"
                 right={
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -179,42 +263,49 @@ export default function SettingsScreen() {
                         {formatTime(settings.eveningHour, 0)}
                       </Txt>
                     ) : null}
-                    <PillToggle label="Rappel du soir" value={settings.eveningReminder} onChange={(v) => update({ eveningReminder: v })} />
+                    <PillToggle label={ts.reminders.evening} value={settings.eveningReminder} onChange={(v) => update({ eveningReminder: v })} />
                   </View>
                 }
               />
               {settings.eveningReminder ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
                   <Txt variant="labelMd" color="onSurfaceVariant">
-                    Heure du soir
+                    {ts.reminders.eveningHour}
                   </Txt>
-                  <Stepper label="Heure du rappel du soir" value={settings.eveningHour} min={16} max={22} format={(v) => `${pad(v)} h`} onChange={(v) => update({ eveningHour: v })} />
+                  <Stepper
+                    label={ts.reminders.eveningHourA11y}
+                    value={settings.eveningHour}
+                    min={16}
+                    max={22}
+                    format={(v) => ts.reminders.hourValue(pad(v))}
+                    onChange={(v) => update({ eveningHour: v })}
+                  />
                 </View>
               ) : null}
             </View>
           ) : null}
           <Row
-            title="Ajustement saisonnier"
-            subtitle="Allonge les intervalles en hiver (+30 %), les raccourcit un peu l'été et met l'engrais en pause"
-            right={<PillToggle label="Ajustement saisonnier" value={settings.seasonalAdjust} onChange={(v) => update({ seasonalAdjust: v })} />}
+            title={ts.reminders.seasonal}
+            subtitle={ts.reminders.seasonalSubtitle}
+            right={<PillToggle label={ts.reminders.seasonal} value={settings.seasonalAdjust} onChange={(v) => update({ seasonalAdjust: v })} />}
           />
         </ListGroup>
       </Section>
 
       <Section>
-        <SectionHeader title="Apparence" small />
+        <SectionHeader title={ts.appearance.header} small />
         <ListGroup>
           <Row
-            title="Thème"
+            title={ts.appearance.theme}
             icon="theme"
             right={
               <Segmented<ThemeMode>
                 value={settings.themeMode}
                 onChange={(v) => update({ themeMode: v })}
                 options={[
-                  { value: 'system', label: 'Auto' },
-                  { value: 'light', label: 'Clair' },
-                  { value: 'dark', label: 'Sombre' },
+                  { value: 'system', label: ts.appearance.themeAuto },
+                  { value: 'light', label: ts.appearance.themeLight },
+                  { value: 'dark', label: ts.appearance.themeDark },
                 ]}
               />
             }
@@ -222,22 +313,23 @@ export default function SettingsScreen() {
           <View style={{ paddingTop: spacing.md }}>
             <AccentPicker />
           </View>
+          <LanguagePicker />
         </ListGroup>
       </Section>
 
       <Section>
-        <SectionHeader title="Partage & foyer" small />
+        <SectionHeader title={ts.sharing.header} small />
         <ListGroup>
           <Row
-            title="Mode Plant-Sitter"
-            subtitle="Lien protégé par PIN, sans compte"
+            title={ts.sharing.sitter}
+            subtitle={ts.sharing.sitterSubtitle}
             icon="share"
             onPress={() => router.push('/plant-sitter')}
             right={<Icon name="chevron_right" size={20} color={c.onSurfaceVariant} />}
           />
           <Row
-            title="Foyer partagé & Mind the Pot+"
-            subtitle="Synchroniser couple ou colocataires"
+            title={ts.sharing.household}
+            subtitle={ts.sharing.householdSubtitle}
             icon="group"
             iconColor={c.accent}
             onPress={() => router.push('/plus')}
@@ -247,26 +339,104 @@ export default function SettingsScreen() {
       </Section>
 
       <Section>
-        <SectionHeader title="Données" small />
+        <SectionHeader title={ts.ads.header} small />
+        <ListGroup>
+          {plusEntitled ? (
+            <Row
+              title={ts.ads.plusActive}
+              subtitle={ts.ads.plusActiveSubtitle}
+              icon="ad_off"
+              onPress={() => {
+                openSubscriptionManagement();
+              }}
+              right={<Icon name="link" size={18} color={c.onSurfaceVariant} />}
+            />
+          ) : plusActive ? (
+            <Row title={ts.ads.plusSimulated} subtitle={ts.ads.plusSimulatedSubtitle} icon="ad_off" />
+          ) : (
+            <Row
+              title={ts.ads.removeAds}
+              subtitle={ts.ads.removeAdsSubtitle}
+              icon="ad_off"
+              onPress={() => router.push('/plus')}
+              right={<Icon name="chevron_right" size={20} color={c.onSurfaceVariant} />}
+            />
+          )}
+          {privacyRequired && !plusActive ? (
+            <Row
+              title={ts.ads.adPrivacy}
+              subtitle={ts.ads.adPrivacySubtitle}
+              icon="privacy"
+              onPress={() => {
+                showPrivacyOptions();
+              }}
+              right={<Icon name="chevron_right" size={20} color={c.onSurfaceVariant} />}
+            />
+          ) : null}
+          {PRIVACY_POLICY_URL ? (
+            <Row
+              title={ts.ads.privacyPolicy}
+              subtitle={ts.ads.privacyPolicySubtitle}
+              icon="policy"
+              onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+              right={<Icon name="link" size={18} color={c.onSurfaceVariant} />}
+            />
+          ) : null}
+        </ListGroup>
+      </Section>
+
+      {__DEV__ ? (
+        <Section>
+          <SectionHeader title={ts.dev.header} small />
+          <ListGroup>
+            <Row
+              title={ts.dev.simulatePlus}
+              subtitle={ts.dev.simulatePlusSubtitle}
+              icon="code"
+              right={<PillToggle label={ts.dev.simulatePlus} value={plusSimulated} onChange={setPlusSimulated} />}
+            />
+            <Row
+              title={ts.dev.showInterstitial}
+              subtitle={ts.dev.showInterstitialSubtitle}
+              icon="code"
+              onPress={() => {
+                if (!debugShowInterstitial()) showToast(ts.dev.interstitialNotLoaded);
+              }}
+            />
+            <Row
+              title={ts.dev.resetConsent}
+              subtitle={ts.dev.resetConsentSubtitle}
+              icon="code"
+              onPress={() => {
+                debugResetConsent();
+                showToast(ts.dev.consentReset);
+              }}
+            />
+          </ListGroup>
+        </Section>
+      ) : null}
+
+      <Section>
+        <SectionHeader title={ts.data.header} small />
         <ListGroup>
           <Row
-            title="Ajouter des plantes d'exemple"
-            subtitle="Pour découvrir l'app avec un foyer type"
+            title={ts.data.samples}
+            subtitle={ts.data.samplesSubtitle}
             icon="sparkle"
             onPress={() => {
               loadSamples();
-              showToast("Plantes d'exemple ajoutées");
+              showToast(ts.data.samplesAdded);
             }}
           />
           <Row
-            title="Tout effacer"
-            subtitle={`${plantCount} plante${plantCount > 1 ? 's' : ''} · stockées uniquement sur ce téléphone`}
+            title={ts.data.reset}
+            subtitle={ts.data.resetSubtitle(plantCount)}
             icon="delete"
             iconColor={c.error}
             onPress={() =>
-              Alert.alert('Tout effacer ?', 'Toutes tes plantes, rappels et historiques seront supprimés de ce téléphone. Impossible de revenir en arrière.', [
-                { text: 'Annuler', style: 'cancel' },
-                { text: 'Tout effacer', style: 'destructive', onPress: resetAll },
+              Alert.alert(ts.data.resetConfirmTitle, ts.data.resetConfirmBody, [
+                { text: t.common.cancel, style: 'cancel' },
+                { text: ts.data.resetConfirm, style: 'destructive', onPress: resetAll },
               ])
             }
           />
@@ -274,7 +444,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Txt variant="labelSm" color="onSurfaceVariant" center>
-        Mind the Pot {Constants.expoConfig?.version ?? ''} · gratuit pour la vie des plantes
+        {ts.footer(Constants.expoConfig?.version ?? '')}
       </Txt>
     </Screen>
   );

@@ -4,6 +4,7 @@ import { Commissioner_600SemiBold } from '@expo-google-fonts/commissioner/600Sem
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { RedHatMono_500Medium } from '@expo-google-fonts/red-hat-mono/500Medium';
 import { useFonts } from 'expo-font';
+import { useLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,7 +15,10 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { initAds } from '@/ads/ads';
+import { initBilling } from '@/billing/billing';
 import { ToastHost } from '@/components/Toast';
+import { resolveLang, setLang } from '@/i18n';
 import { configureNotifications, rescheduleDaily } from '@/lib/notifications';
 import { useStore } from '@/store/store';
 import { useToday } from '@/store/ui';
@@ -50,6 +54,34 @@ function NotificationSync() {
   return null;
 }
 
+/**
+ * Publicités : consentement puis SDK, une fois l'accueil terminé (jamais pendant l'onboarding)
+ * et seulement sans Mind the Pot+. Lancé après le premier affichage pour ne pas ralentir l'ouverture.
+ */
+function AdsBootstrap() {
+  const onboarded = useStore((s) => s.settings.onboarded);
+  const plus = useStore((s) => s.plusActive);
+  useEffect(() => {
+    if (!onboarded || plus) return;
+    const t = setTimeout(() => {
+      initAds().catch(() => {});
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [onboarded, plus]);
+  return null;
+}
+
+/**
+ * Abonnement Mind the Pot+ : relit le droit auprès de Google Play au démarrage, une fois le store
+ * réhydraté (sinon la réhydratation écraserait le résultat), puis à chaque retour au premier plan.
+ */
+function BillingBootstrap() {
+  useEffect(() => {
+    initBilling().catch(() => {});
+  }, []);
+  return null;
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Fraunces_600SemiBold,
@@ -61,6 +93,14 @@ export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   const { c, dark } = useAppTheme();
   const ready = fontsLoaded && hydrated;
+
+  // Langue : choix des réglages, sinon celle du téléphone (relue si elle change dans Android).
+  // Fixée pendant le rendu, avant les écrans ; l'arbre est remonté à chaque changement (clé `lang`)
+  // pour qu'aucun texte mémorisé ne reste dans l'ancienne langue.
+  const languagePref = useStore((s) => s.settings.language);
+  const locales = useLocales();
+  const lang = resolveLang(languagePref, locales.map((l) => l.languageCode));
+  setLang(lang);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -82,7 +122,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider value={navTheme}>
-          <View style={{ flex: 1, backgroundColor: c.surface }}>
+          <View key={lang} style={{ flex: 1, backgroundColor: c.surface }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface }, animation: 'slide_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
@@ -100,7 +140,10 @@ export default function RootLayout() {
             </Stack>
             <ToastHost />
           </View>
-          <NotificationSync />
+          {/* Remontée au changement de langue : les notifications sont reprogrammées dans la nouvelle langue. */}
+          <NotificationSync key={`notifications-${lang}`} />
+          <AdsBootstrap />
+          <BillingBootstrap />
           <StatusBar style={dark ? 'light' : 'dark'} />
         </ThemeProvider>
       </SafeAreaProvider>

@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import type { SpeciesPreset } from '@/lib/species';
-import type { TrefleErrorKind } from '@/lib/trefle';
 import type { PlantSearch } from '@/store/usePlantSearch';
 import { useAppTheme } from '@/theme/theme';
 import { spacing } from '@/theme/typography';
@@ -10,13 +10,6 @@ import { Icon } from './Icon';
 import { PlantAvatar } from './PlantAvatar';
 import { Txt } from './Txt';
 import { ListGroup, Section, SectionHeader } from './ui';
-
-const ERROR_TEXT: Record<TrefleErrorKind, string> = {
-  offline: 'Pas de connexion : seules les fiches du catalogue sont disponibles.',
-  quota: "Beaucoup de recherches d'un coup. Réessaie dans une minute.",
-  auth: 'La recherche en ligne est mal configurée (jeton Trefle refusé).',
-  server: 'La base Trefle ne répond pas pour le moment.',
-};
 
 /** Résultats de l'autocomplétion en ligne, avec la mention de source exigée par la licence. */
 export function OnlineSpecies({
@@ -37,13 +30,14 @@ export function OnlineSpecies({
   if (search.status === 'off') return null;
   const hits = exclude ? search.hits.filter((h) => !exclude.has(h.id)) : search.hits;
   const loading = search.status === 'loading';
+  const t = tr().catalogue;
 
   return (
     <Section>
       <SectionHeader title={title} small right={loading ? <ActivityIndicator size="small" color={c.primary} /> : null} />
       {search.status === 'error' ? (
         <Txt variant="bodyMd" color="onSurfaceVariant">
-          {ERROR_TEXT[search.kind]}
+          {t.errors[search.kind]}
         </Txt>
       ) : hits.length > 0 ? (
         <ListGroup style={loading ? { opacity: 0.6 } : undefined}>
@@ -53,11 +47,11 @@ export function OnlineSpecies({
         </ListGroup>
       ) : (
         <Txt variant="bodyMd" color="onSurfaceVariant">
-          {loading ? 'Recherche parmi 400 000 espèces…' : `Aucune autre espèce trouvée pour « ${query.trim()} ».`}
+          {loading ? t.searching : t.noOtherSpecies(query.trim())}
         </Txt>
       )}
       <Txt variant="labelSm" color="onSurfaceVariant">
-        Données botaniques : Trefle (trefle.io), licence CC BY 4.0
+        {t.trefleCredit}
       </Txt>
     </Section>
   );
@@ -93,7 +87,7 @@ function OnlineRow({ species, onPress }: { species: SpeciesPreset; onPress: () =
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Icon name="book" size={14} color={c.primary} />
           <Txt variant="labelSm" color="primary">
-            Fiche complète
+            {tr().catalogue.fullSheet}
           </Txt>
         </View>
       ) : null}

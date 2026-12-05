@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { PlantAvatar } from '@/components/PlantAvatar';
 import { Txt } from '@/components/Txt';
 import { Button, Card, Screen, ThemeToggle } from '@/components/ui';
+import { tr } from '@/i18n';
 import { formatTime } from '@/lib/dates';
 import { requestPermission } from '@/lib/notifications';
 import { useStore } from '@/store/store';
@@ -16,7 +17,7 @@ import { radius, spacing } from '@/theme/typography';
 function Steps({ current }: { current: 1 | 2 | 3 }) {
   const { c } = useAppTheme();
   return (
-    <View accessibilityLabel={`Étape ${current} sur 3`} style={{ flexDirection: 'row', gap: spacing.xs }}>
+    <View accessibilityLabel={tr().onboarding.stepOf(current, 3)} style={{ flexDirection: 'row', gap: spacing.xs }}>
       {[1, 2, 3].map((i) => (
         <View key={i} style={{ width: i === current ? 24 : 8, height: 6, borderRadius: 3, backgroundColor: i <= current ? c.primary : c.outlineVariant }} />
       ))}
@@ -31,6 +32,7 @@ export default function OnboardingScreen() {
   const settings = useStore((s) => s.settings);
   const plantCount = useStore((s) => s.plants.length);
   const { c, dark } = useAppTheme();
+  const t = tr();
 
   const finish = () => {
     update({ onboarded: true });
@@ -44,7 +46,7 @@ export default function OnboardingScreen() {
         <ThemeToggle size={36} />
         <Pressable accessibilityRole="button" onPress={finish} hitSlop={8} style={{ paddingHorizontal: spacing.sm, paddingVertical: spacing.xs }}>
           <Txt variant="labelLg" color="onSurfaceVariant">
-            Passer
+            {t.onboarding.skip}
           </Txt>
         </Pressable>
       </View>
@@ -62,25 +64,24 @@ export default function OnboardingScreen() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Txt variant="labelLg">Mind the Pot · {formatTime(settings.notifHour, settings.notifMinute)}</Txt>
                 <Txt variant="labelSm" color="onSurfaceVariant">
-                  Maintenant
+                  {t.onboarding.now}
                 </Txt>
               </View>
               <Txt variant="bodyMd" color="onSurfaceVariant">
-                Bonjour ! {plantCount > 2 ? '3 plantes aimeraient que tu jettes un œil à leur terre' : 'Ta plante aimerait que tu jettes un œil à sa terre'} aujourd&apos;hui.
+                {plantCount > 2 ? t.onboarding.previewMany : t.onboarding.previewOne}
               </Txt>
             </View>
           </View>
           <View style={{ gap: spacing.sm }}>
-            <Txt variant="displayLg">Une seule notification, le matin.</Txt>
+            <Txt variant="displayLg">{t.onboarding.notifHeadline}</Txt>
             <Txt variant="bodyLg" color="onSurfaceVariant">
-              Mind the Pot regroupe tout ce qui arrive à échéance dans un seul rappel à {formatTime(settings.notifHour, settings.notifMinute)}. Pas
-              d&apos;alerte par plante, jamais d&apos;« URGENT ». L&apos;heure se change dans les réglages.
+              {t.onboarding.notifBody(formatTime(settings.notifHour, settings.notifMinute))}
             </Txt>
           </View>
         </View>
         <View style={{ gap: spacing.sm, paddingTop: spacing.md }}>
           <Button
-            label="Activer le rappel du matin"
+            label={t.onboarding.enable}
             icon="notifications"
             onPress={async () => {
               const granted = await requestPermission();
@@ -88,7 +89,7 @@ export default function OnboardingScreen() {
               finish();
             }}
           />
-          <Button label="Plus tard" variant="secondary" size="md" onPress={finish} />
+          <Button label={t.onboarding.later} variant="secondary" size="md" onPress={finish} />
         </View>
       </Screen>
     );
@@ -106,40 +107,40 @@ export default function OnboardingScreen() {
                 <Icon name="water_drop" size={18} color={c.onStatusTodoContainer} />
               </View>
               <View>
-                <Txt variant="labelLg">Vérifie la terre</Txt>
+                <Txt variant="labelLg">{t.onboarding.checkSoil}</Txt>
                 <Txt variant="labelMd" color="onSurfaceVariant">
-                  Plutôt qu&apos;un ordre rigide
+                  {t.onboarding.notRigid}
                 </Txt>
               </View>
             </View>
             <Txt variant="monoMd" color="primary">
-              +3 j
+              +{t.dates.days(3)}
             </Txt>
           </View>
         </Card>
 
         <View style={{ gap: spacing.sm }}>
-          <Txt variant="displayLg">Un rythme calme qui apprend de tes plantes.</Txt>
+          <Txt variant="displayLg">{t.onboarding.headline}</Txt>
           <Txt variant="bodyLg" color="onSurfaceVariant">
-            Si la terre est encore humide, reporte d&apos;un geste : Mind the Pot ajuste automatiquement le prochain rappel. Zéro culpabilité, une seule notif par jour.
+            {t.onboarding.body}
           </Txt>
         </View>
 
         <Card padding={spacing.md} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Image source={require('@/assets/images/icon.png')} style={{ width: 40, height: 40, borderRadius: radius.lg }} />
           <View style={{ flex: 1 }}>
-            <Txt variant="titleMd">Gratuit pour la vie des plantes</Txt>
+            <Txt variant="titleMd">{t.onboarding.freeTitle}</Txt>
             <Txt variant="bodyMd" color="onSurfaceVariant">
-              Plantes illimitées · Aucun compte requis
+              {t.onboarding.freeBody}
             </Txt>
           </View>
         </Card>
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label="Ajouter ma première plante" icon="potted_plant" onPress={() => router.push({ pathname: '/plante/edit', params: { onboarding: '1' } })} />
+        <Button label={t.onboarding.addFirst} icon="potted_plant" onPress={() => router.push({ pathname: '/plante/edit', params: { onboarding: '1' } })} />
         <Button
-          label="Explorer avec des exemples"
+          label={t.onboarding.explore}
           variant="secondary"
           size="md"
           onPress={() => {
