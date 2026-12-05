@@ -1,0 +1,19 @@
+{
+	// Proxy de recherche Trefle de Mind the Pot. Déploiement : voir README.md (section « Recherche en ligne »).
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "mind-the-pot-trefle",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-05",
+	// Adresse publique https://mind-the-pot-trefle.<ton-sous-domaine>.workers.dev
+	"workers_dev": true,
+	"observability": { "enabled": true },
+	// Secret à définir une fois : npx wrangler secret put TREFLE_TOKEN
+	"ratelimits": [
+		{
+			// 30 recherches par minute et par appareil (adresse IP), dans chaque site Cloudflare.
+			"name": "SEARCH_LIMITER",
+			"namespace_id": "4201",
+			"simple": { "limit": 30, "period": 60 }
+		}
+	]
+}

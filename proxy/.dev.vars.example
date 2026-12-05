@@ -1,0 +1,2 @@
+# Pour `npm run dev` (Wrangler en local) : copier en .dev.vars (ignoré par git) et coller le jeton Trefle.
+TREFLE_TOKEN=

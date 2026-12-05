@@ -1,0 +1,7 @@
+# Secrets locaux de Wrangler (jeton Trefle) : jamais dans git.
+.dev.vars*
+!.dev.vars.example
+.env*
+node_modules/
+.wrangler/
+._*
