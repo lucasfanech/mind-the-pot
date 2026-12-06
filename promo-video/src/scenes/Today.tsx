@@ -1,10 +1,10 @@
 // Plan 3 (radial-ripple-phone-chips) : ondes concentriques qui respirent, le téléphone monte en 3D avec le vrai écran
 // « Aujourd'hui » qui défile seul, la notification groupée du matin glisse en haut, deux puces sortent de part et d'autre.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { C } from '../theme';
 import { EASE, mix, ramp, softShadow, velocity } from '../lib/motion';
-import { Chip, Ico, Paper, Phone, Screen, WordsIn, chipPop } from '../components/kit';
+import { Chip, Ico, Notif, Paper, Phone, Screen, WordsIn, chipPop } from '../components/kit';
 import { SHOTS } from '../timeline';
 
 const DUR = SHOTS.today.dur;
@@ -32,9 +32,10 @@ export const Today: React.FC = () => {
   };
   // Défilement automatique, uniforme (lecture automatique, sans easing).
   const scroll = 240 * ramp(f, 40, DUR - 60, EASE.linear);
-  // Notification : descend du haut de l'écran.
+  // Notification (vectorielle, plus large que le téléphone pour rester lisible) : tombe du haut sur l'écran.
   const nIn = ramp(f, 46, 16, EASE.snappy);
-  const nY = mix(-110, 34, nIn);
+  const nY = mix(-260, 610, nIn);
+  const nPress = 1 + 0.03 * Math.sin(ramp(f, 58, 8, EASE.out) * Math.PI);
   const vx = Math.abs(velocity(exitX, f));
 
   return (
@@ -57,16 +58,18 @@ export const Today: React.FC = () => {
       <div style={{ position: 'absolute', inset: 0, filter: vx > 2 ? `blur(${Math.min(14, vx * 0.08)}px)` : undefined }}>
         <Phone pose={pose}>
           <Screen src="today-tall.png" scroll={scroll} cssH={1500} tabbar="tabbar-today.png" />
-          <div style={{ position: 'absolute', left: 20, top: nY, width: 350, height: 86, borderRadius: 16, boxShadow: softShadow(18, { strength: 1.2 }), opacity: nIn }}>
-            <Img src={staticFile('screens/notif-card.png')} style={{ width: 350, height: 86, display: 'block' }} />
-          </div>
         </Phone>
+        {nIn > 0 && (
+          <div style={{ position: 'absolute', left: 190 + exitX(f), top: nY, transform: `scale(${nPress}) rotate(${mix(-4, -1, nIn)}deg)`, opacity: Math.min(1, nIn * 2), borderRadius: 34, boxShadow: softShadow(30, { color: '#1b3a36', strength: 1.3 }) }}>
+            <Notif width={700} />
+          </div>
+        )}
       </div>
 
-      <div style={{ position: 'absolute', left: 50, top: 820, ...chipPop(f, 80, -1, 0), opacity: (chipPop(f, 80, -1, 0).opacity as number) * (1 - ramp(f, DUR - 10, 6, EASE.linear)) }}>
+      <div style={{ position: 'absolute', left: 96, top: 880, ...chipPop(f, 80, -1, 0), opacity: (chipPop(f, 80, -1, 0).opacity as number) * (1 - ramp(f, DUR - 10, 6, EASE.linear)) }}>
         <Chip icon={<Ico k="bell" size={34} />} size={40}>1 notif pour toutes</Chip>
       </div>
-      <div style={{ position: 'absolute', right: 60, top: 1480, ...chipPop(f, 108, 1, 1.8), opacity: (chipPop(f, 108, 1, 1.8).opacity as number) * (1 - ramp(f, DUR - 10, 6, EASE.linear)) }}>
+      <div style={{ position: 'absolute', right: 96, top: 1190, ...chipPop(f, 108, 1, 1.8), opacity: (chipPop(f, 108, 1, 1.8).opacity as number) * (1 - ramp(f, DUR - 10, 6, EASE.linear)) }}>
         <Chip icon={<Ico k="water" size={34} />} size={40}>Fait en un tap</Chip>
       </div>
     </AbsoluteFill>

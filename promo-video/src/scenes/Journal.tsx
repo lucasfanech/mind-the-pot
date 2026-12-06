@@ -1,40 +1,50 @@
-// Plan 8 : journal photo. La vraie fiche « Monstera Deliciosa » (photos injectées) zoome dans la photo de mars,
-// qui devient la première carte d'une frise (timeline-travel) : la même plante grandit de mars à aujourd'hui,
-// la caméra accélère, freine sur « Aujourd'hui » et pousse.
+// Plan 8 : journal photo. La vraie fiche « Monstera Deliciosa » (6 photos injectées) zoome dans la photo de mars.
+// Raccord : à la fin du zoom, la photo occupe exactement la place de la photo de la première carte de la frise
+// (timeline-travel), coupe franche, puis recul : la même plante grandit de mars à aujourd'hui.
 import React, { useId } from 'react';
 import { AbsoluteFill, interpolate, Easing, useCurrentFrame } from 'remotion';
 import { C, FONT } from '../theme';
-import { EASE, clamp, mix, ramp, softShadow, springAt } from '../lib/motion';
-import { Paper, Phone, Screen, WordsIn } from '../components/kit';
+import { EASE, bezier, clamp, mix, ramp, softShadow, springAt } from '../lib/motion';
+import { Paper, Phone, Screen, STATUS_H, WordsIn } from '../components/kit';
 import { GrowthScene } from '../GrowthPhoto';
 import { SHOTS } from '../timeline';
 
 const DUR = SHOTS.journal.dur;
 
-// Partie A : téléphone + zoom dans la photo.
+// Partie A : téléphone + zoom dans la photo de mars (capture plante-tall.png, coordonnées CSS mesurées).
 const PHONE_W = 600;
+const PHONE_Y = 1200;
 const SCROLL = 860;
-const ZOOM_A = 24;
-const ZOOM_B = 52;
-const K = (PHONE_W - PHONE_W * 0.028 * 2) / 390;
-const SCREEN_LEFT = 540 - PHONE_W / 2 + PHONE_W * 0.028;
-const SCREEN_TOP = 1200 - (844 * K + PHONE_W * 0.028 * 2) / 2 + PHONE_W * 0.028;
-const PHOTO_C = { x: SCREEN_LEFT + (138 + 55) * K, y: SCREEN_TOP + (1172 + 48 - SCROLL) * K };
+const BEZEL = PHONE_W * 0.028;
+const K = (PHONE_W - BEZEL * 2) / 390;
+const SCREEN_LEFT = 540 - PHONE_W / 2 + BEZEL;
+const SCREEN_TOP = PHONE_Y - (844 * K + BEZEL * 2) / 2 + BEZEL;
+const THUMB = { x: 257, y: 1172, w: 110, h: 96, r: 16 }; // « Mars 2026 », 6e vignette du journal
+const thumbTop = (scroll: number) => THUMB.y + STATUS_H - scroll;
+const PHOTO_C = { x: SCREEN_LEFT + (THUMB.x + THUMB.w / 2) * K, y: SCREEN_TOP + (thumbTop(SCROLL) + THUMB.h / 2) * K };
+const ZOOM_A = 20;
+const T0 = 44; // coupe franche vers la frise
+const ZOOM_EASE = bezier(0.55, 0, 0.3, 1);
 
-// Partie B : frise.
-const T0 = 44; // début du fondu vers la frise
+// Partie B : frise. La photo des cartes a le ratio de la vignette de l'app pour que le raccord soit exact.
 const AXIS_Y = 1420;
 const GAP = 700;
 const CARD_W = 600;
 const PHOTO_W = 560;
-const PHOTO_H = 420;
+const PHOTO_H = Math.round((PHOTO_W * THUMB.h) / THUMB.w); // 489
+const PHOTO_R = 16;
 const CARD_H = PHOTO_H + 20 + 150;
 const CARD_TOP = AXIS_Y - 70 - CARD_H;
+const PHOTO_CY = CARD_TOP + 20 + PHOTO_H / 2;
+const LAND_FROM = 1.6; // zoom de la frise au moment de la coupe
+// Zoom de la partie A tel que la vignette (110 px CSS) couvre la photo de la carte (560 px × LAND_FROM).
+const Z_END = (PHOTO_W * LAND_FROM) / (THUMB.w * K);
+const SHIFT = { x: 540 - PHOTO_C.x, y: PHOTO_CY - PHOTO_C.y };
 const STOPS = [
   { g: 0.22, month: 'Mars', note: '1re photo' },
-  { g: 0.42, month: 'Mai', note: '+2 feuilles' },
+  { g: 0.42, month: 'Mai', note: 'Nouvelles feuilles' },
   { g: 0.6, month: 'Juillet', note: 'Plus touffue' },
-  { g: 0.8, month: 'Septembre', note: '+1 feuille' },
+  { g: 0.8, month: 'Septembre', note: 'Encore une feuille' },
   { g: 1, month: 'Aujourd’hui', note: '6 feuilles' },
 ];
 const TRAVEL_A = 66;
@@ -69,15 +79,17 @@ const HBlur: React.FC<{ amount: number; children: React.ReactNode }> = ({ amount
   );
 };
 
-const Card: React.FC<{ i: number; f: number }> = ({ i, f }) => {
+/** Carte de la frise. reveal < 1 : seule la photo est là, le cadre blanc et la légende se construisent autour. */
+const Card: React.FC<{ i: number; f: number; reveal?: number }> = ({ i, f, reveal = 1 }) => {
   const s = STOPS[i];
   const hero = i === STOPS.length - 1;
   return (
-    <div style={{ width: CARD_W, height: CARD_H, boxSizing: 'border-box', padding: 20, borderRadius: 26, background: '#FFFFFF', border: hero ? `3px solid ${C.primary}` : `1px solid rgba(27,28,26,0.08)`, boxShadow: `inset 0 1px 0 #fff, ${softShadow(hero ? 28 : 14, { color: '#1b3a36', strength: 1.2 })}` }}>
-      <div style={{ width: PHOTO_W, height: PHOTO_H, borderRadius: 16, overflow: 'hidden' }}>
-        <GrowthScene growth={s.g} width={PHOTO_W} height={PHOTO_H} frame={f} light={i / 4} />
+    <div style={{ position: 'relative', width: CARD_W, height: CARD_H, boxSizing: 'border-box', padding: 20 }}>
+      <div style={{ position: 'absolute', inset: 0, borderRadius: 26, background: '#FFFFFF', border: hero ? `3px solid ${C.primary}` : `1px solid rgba(27,28,26,0.08)`, boxShadow: `inset 0 1px 0 #fff, ${softShadow(hero ? 28 : 14, { color: '#1b3a36', strength: 1.2 })}`, opacity: reveal, transform: `scale(${mix(0.94, 1, reveal)})` }} />
+      <div style={{ position: 'relative', width: PHOTO_W, height: PHOTO_H, borderRadius: PHOTO_R, overflow: 'hidden' }}>
+        <GrowthScene growth={s.g} width={PHOTO_W} height={PHOTO_H} frame={f} light={0} />
       </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 26, padding: '0 8px' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 26, padding: '0 8px', opacity: reveal, transform: `translateY(${(1 - reveal) * 20}px)` }}>
         <div style={{ fontFamily: FONT.serif, fontWeight: 600, fontSize: 58, color: hero ? C.primary : C.onSurface, letterSpacing: '-0.02em' }}>{s.month}</div>
         <div style={{ fontFamily: FONT.sans, fontWeight: 500, fontSize: 34, color: C.onSurfaceVariant }}>{s.note}</div>
       </div>
@@ -88,59 +100,61 @@ const Card: React.FC<{ i: number; f: number }> = ({ i, f }) => {
 export const Journal: React.FC = () => {
   const f = useCurrentFrame();
 
-  // ── Partie A
-  const enter = ramp(f, 0, 16, EASE.snappy);
-  const zoomA = mix(1, 7, ramp(f, ZOOM_A, ZOOM_B - ZOOM_A, EASE.swift));
-  const aOpacity = 1 - ramp(f, T0, 10, EASE.linear);
-  const pose = { x: 540, y: 1200 + (1 - enter) * 700, w: PHONE_W, rx: mix(14, 0, enter), ry: mix(-16, 0, enter) };
-  const scrollA = mix(SCROLL - 260, SCROLL, ramp(f, 2, 22, EASE.out));
+  // ── Partie A : le téléphone monte, la fiche défile jusqu'au journal, zoom dans la photo de mars.
+  const enter = ramp(f, -4, 16, EASE.snappy); // pré-lancée : pas d'image vide à la coupe
+  const zp = ramp(f, ZOOM_A, T0 - ZOOM_A, ZOOM_EASE);
+  const zoomA = mix(1, Z_END, zp);
+  const pose = { x: 540, y: PHONE_Y + (1 - enter) * 700, w: PHONE_W, rx: mix(14, 0, enter), ry: mix(-16, 0, enter) };
+  const scrollA = mix(SCROLL - 260, SCROLL, ramp(f, 0, 20, EASE.out));
+  const shotFade = 1 - ramp(f, T0 - 12, 12, EASE.linear); // la capture s'efface, la photo (vectorielle) reste
+  const thumbR = mix(THUMB.r, (PHOTO_R * LAND_FROM) / (K * Z_END), zp);
 
-  // ── Partie B
+  // ── Partie B : la frise, à partir de la coupe.
   const bIn = ramp(f, T0, 12, EASE.linear);
-  const landZoom = mix(1.95, 1, ramp(f, T0, 24, EASE.out));
+  const landZoom = mix(LAND_FROM, 1, ramp(f, T0, 28, EASE.smooth));
   const camX = camXAt(f);
   const vx = Math.abs(camXAt(f + 0.5) - camXAt(f - 0.5));
   const push = interpolate(f, [TRAVEL_B, ZOOM_END], [1, 1.16], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
-  const photoCY = CARD_TOP + 20 + PHOTO_H / 2;
 
   return (
     <AbsoluteFill>
       <Paper light={{ x: 0.5, y: 0.3 }} />
 
-      {f >= T0 - 1 && (
-        <AbsoluteFill style={{ opacity: bIn }}>
+      {f >= T0 && (
+        <AbsoluteFill>
           {/* mois en très grand, en parallaxe */}
           {STOPS.map((s, i) => {
             const dd = Math.abs(camX - i * GAP) / GAP;
-            const op = Math.max(0, 1 - dd / 0.6);
+            const op = Math.max(0, 1 - dd / 0.6) * bIn;
             if (op <= 0) return null;
             return (
               <div key={i} style={{ position: 'absolute', left: 540 + (i * GAP - camX) * 0.35 - 700, width: 1400, top: 1490, textAlign: 'center', fontFamily: FONT.serif, fontWeight: 600, fontSize: 250, color: `rgba(0,70,66,${(0.06 * op).toFixed(3)})`, letterSpacing: '-0.04em', whiteSpace: 'nowrap' }}>{s.month}</div>
             );
           })}
-          <div style={{ position: 'absolute', inset: 0, transform: `scale(${landZoom * push})`, transformOrigin: `540px ${photoCY}px` }}>
+          <div style={{ position: 'absolute', inset: 0, transform: `scale(${landZoom * push})`, transformOrigin: `540px ${PHOTO_CY}px` }}>
             <HBlur amount={Math.min(9, vx * 0.16)}>
               <div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transform: `translateX(${-camX}px)` }}>
                 {/* axe */}
-                <div style={{ position: 'absolute', left: -200, top: AXIS_Y - 2, width: GAP * STOPS.length + 600, height: 4, borderRadius: 2, background: `linear-gradient(90deg, rgba(0,70,66,0) 0%, rgba(0,70,66,0.3) 6%, rgba(0,70,66,0.3) 94%, rgba(0,70,66,0) 100%)` }} />
+                <div style={{ position: 'absolute', left: -200, top: AXIS_Y - 2, width: GAP * STOPS.length + 600, height: 4, borderRadius: 2, opacity: bIn, background: `linear-gradient(90deg, rgba(0,70,66,0) 0%, rgba(0,70,66,0.3) 6%, rgba(0,70,66,0.3) 94%, rgba(0,70,66,0) 100%)` }} />
                 {Array.from({ length: (STOPS.length - 1) * 5 + 1 }, (_, k) => (k % 5 === 0 ? null : (
-                  <div key={k} style={{ position: 'absolute', left: 540 + k * (GAP / 5) - 2, top: AXIS_Y - 12, width: 4, height: 24, borderRadius: 2, background: 'rgba(0,70,66,0.22)' }} />
+                  <div key={k} style={{ position: 'absolute', left: 540 + k * (GAP / 5) - 2, top: AXIS_Y - 12, width: 4, height: 24, borderRadius: 2, opacity: bIn, background: 'rgba(0,70,66,0.22)' }} />
                 )))}
                 {STOPS.map((s, i) => {
                   const pop = popFrameOf(i);
                   const sp = i === 0 ? 1 : springAt(f, pop, { damping: 11, stiffness: 160, mass: 0.9 });
                   const lit = i === 0 ? 1 : ramp(f, litFrameOf(i) - 4, 6, EASE.linear);
+                  const reveal = i === 0 ? ramp(f, T0 + 2, 12, EASE.out) : 1;
                   const hero = i === STOPS.length - 1;
                   const x = 540 + i * GAP;
                   return (
                     <React.Fragment key={i}>
-                      <div style={{ position: 'absolute', left: x - 22, top: AXIS_Y - 22, width: 44, height: 44, borderRadius: 22, background: hero ? 'rgba(199,91,75,0.18)' : 'rgba(0,70,66,0.12)', transform: `scale(${0.6 + 0.4 * lit})` }} />
-                      <div style={{ position: 'absolute', left: x - 11, top: AXIS_Y - 11, width: 22, height: 22, borderRadius: 11, boxSizing: 'border-box', border: `4px solid ${hero ? C.accent : C.primary}`, background: lit > 0.5 ? (hero ? C.accent : C.primary) : C.background }} />
+                      <div style={{ position: 'absolute', left: x - 22, top: AXIS_Y - 22, width: 44, height: 44, borderRadius: 22, opacity: bIn, background: hero ? 'rgba(199,91,75,0.18)' : 'rgba(0,70,66,0.12)', transform: `scale(${0.6 + 0.4 * lit})` }} />
+                      <div style={{ position: 'absolute', left: x - 11, top: AXIS_Y - 11, width: 22, height: 22, borderRadius: 11, opacity: bIn, boxSizing: 'border-box', border: `4px solid ${hero ? C.accent : C.primary}`, background: lit > 0.5 ? (hero ? C.accent : C.primary) : C.background }} />
                       {f >= pop && (
                         <>
-                          <div style={{ position: 'absolute', left: x - 1.5, top: AXIS_Y - 11 - 59 * Math.min(1, sp), width: 3, height: 59 * Math.min(1, sp), background: 'rgba(0,70,66,0.35)' }} />
+                          <div style={{ position: 'absolute', left: x - 1.5, top: AXIS_Y - 11 - 59 * Math.min(1, sp), width: 3, height: 59 * Math.min(1, sp), opacity: i === 0 ? bIn : 1, background: 'rgba(0,70,66,0.35)' }} />
                           <div style={{ position: 'absolute', left: x - CARD_W / 2, top: CARD_TOP, transform: `scaleY(${sp}) scaleX(${0.85 + 0.15 * sp})`, transformOrigin: '50% 100%', opacity: Math.min(1, sp * 2) }}>
-                            <Card i={i} f={f} />
+                            <Card i={i} f={f} reveal={reveal} />
                           </div>
                         </>
                       )}
@@ -153,19 +167,23 @@ export const Journal: React.FC = () => {
         </AbsoluteFill>
       )}
 
-      {aOpacity > 0 && (
-        <AbsoluteFill style={{ opacity: aOpacity, transform: `scale(${zoomA})`, transformOrigin: `${PHOTO_C.x}px ${PHOTO_C.y}px` }}>
+      {f < T0 && (
+        <AbsoluteFill style={{ transform: `translate(${SHIFT.x * zp}px, ${SHIFT.y * zp}px) scale(${zoomA})`, transformOrigin: `${PHOTO_C.x}px ${PHOTO_C.y}px` }}>
           <Phone pose={pose}>
-            <Screen src="plante-tall.png" scroll={scrollA} cssH={2400} />
+            <Screen src="plante-tall.png" scroll={scrollA} cssH={2400} style={{ opacity: shotFade }} />
+            {/* la photo de mars, en vectoriel : nette quel que soit le zoom (la capture, elle, est en @3x) */}
+            <div style={{ position: 'absolute', left: THUMB.x, top: thumbTop(scrollA), width: THUMB.w, height: THUMB.h, borderRadius: thumbR, overflow: 'hidden', opacity: mix(0.7, 1, zp) }}>
+              <GrowthScene growth={STOPS[0].g} width={THUMB.w} height={THUMB.h} frame={f} light={0} />
+            </div>
           </Phone>
         </AbsoluteFill>
       )}
 
       {/* voile papier derrière la légende pendant le zoom, pour la lisibilité */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 760, background: `linear-gradient(180deg, ${C.background} 0%, ${C.background} 52%, rgba(251,249,245,0) 100%)`, opacity: ramp(f, ZOOM_A - 6, 12, EASE.out) * (1 - ramp(f, T0 + 2, 12, EASE.linear)) }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 560, background: `linear-gradient(180deg, ${C.background} 0%, ${C.background} 86%, rgba(251,249,245,0) 100%)`, opacity: ramp(f, ZOOM_A - 4, 12, EASE.out) * (1 - ramp(f, T0, 10, EASE.linear)) }} />
       <div style={{ position: 'absolute', left: 60, right: 60, top: 260 }}>
         {f < 132 ? (
-          <WordsIn words={['Une', 'photo', '\n', 'à', 'chaque', 'fois.']} start={4} each={4} size={108} lineHeight={1.02} exitAt={124} />
+          <WordsIn words={['Une', 'photo', '\n', 'à', 'chaque', 'fois.']} start={2} each={4} size={108} lineHeight={1.02} exitAt={124} />
         ) : (
           <WordsIn words={['Regarde-la', '\n', { t: 'grandir.', italic: true, color: C.accent }]} start={132} each={6} size={124} lineHeight={1.0} exitAt={DUR - 7} />
         )}

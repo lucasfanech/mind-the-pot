@@ -18,7 +18,8 @@ const INSET = 14;
 const SEG = (CW - INSET * 2) / 2;
 
 const TAP = 58; // frame de l'appui
-const enterX = (f: number) => 1200 * (1 - ramp(f, 0, 14, EASE.snappy));
+// Entrée pré-lancée de 4 images : la première image du plan n'est jamais vide.
+const enterX = (f: number) => 1200 * (1 - ramp(f, -4, 14, EASE.snappy));
 
 export const Verify: React.FC = () => {
   const f = useCurrentFrame();
@@ -68,7 +69,7 @@ export const Verify: React.FC = () => {
       {/* commande segmentée */}
       <div style={{ position: 'absolute', left: CX, top: CY + 40, width: CW, height: CH, transform: `translateY(${ctrlY}px)`, borderRadius: CH / 2, background: '#FFFFFF', boxShadow: `inset 0 1px 0 #fff, 0 0 0 1.5px rgba(27,28,26,0.08), ${softShadow(shadowE, { color: '#1b3a36', strength: 1.15 })}` }}>
         <div style={{ position: 'absolute', left: INSET + SEG * thumb, top: INSET, width: SEG, height: CH - INSET * 2, borderRadius: CH, background: thumbCol, boxShadow: softShadow(6, { color: '#0b2421' }) }} />
-        {seg(0, "Sèche, j'arrose", 'water')}
+        {seg(0, 'Sèche, j’arrose', 'water')}
         {seg(1, 'Encore humide', 'snooze')}
         {/* +4 j */}
         <div style={{ position: 'absolute', left: INSET + SEG * 1.5 - 90, top: -96, width: 180, height: 84, borderRadius: 42, background: C.statusPostponedContainer, color: C.statusPostponed, fontFamily: FONT.mono, fontWeight: 500, fontSize: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${badge})`, transformOrigin: '50% 100%', opacity: clamp(badge * 3, 0, 1), boxShadow: softShadow(10, { color: '#1B2C35' }) }}>
@@ -81,7 +82,7 @@ export const Verify: React.FC = () => {
       </div>
 
       {/* doigt (indicateur tactile) */}
-      <div style={{ position: 'absolute', left: fx - 46, top: fy - 46, width: 92, height: 92, borderRadius: 46, background: 'rgba(255,255,255,0.78)', border: `4px solid ${C.onSurface}`, boxShadow: softShadow(16), transform: `scale(${press})`, opacity: cur * (1 - curOut) }} />
+      <div style={{ position: 'absolute', left: fx - 46, top: fy - 46, width: 92, height: 92, borderRadius: 46, background: 'transparent', border: `5px solid ${C.onSurface}`, boxShadow: softShadow(16), transform: `scale(${press})`, opacity: cur * (1 - curOut) }} />
 
       {/* rythme */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1060, textAlign: 'center', opacity: rIn * (1 - lineOut), transform: `translateY(${(1 - rIn) * 30}px)` }}>
@@ -99,8 +100,8 @@ export const Verify: React.FC = () => {
         <WordsIn words={['Le', 'rythme', 's’adapte', 'tout', 'seul.']} start={98} each={3} size={64} color={C.onSurfaceVariant} exitAt={DUR - 8} />
       </div>
       {/* petite plante qui patiente (terre encore humide = pas d'eau) */}
-      <div style={{ position: 'absolute', left: 540 - 130, top: 1470, opacity: 1 - lineOut }}>
-        <Plant species="pilea" growth={ramp(f, 10, 50, EASE.out)} frame={f} seed={4} size={260} />
+      <div style={{ position: 'absolute', left: 540 - 125, top: 1470, opacity: 1 - lineOut }}>
+        <Plant species="monstera" growth={0.55 + 0.45 * ramp(f, 10, 50, EASE.out)} frame={f} seed={3} size={250} />
       </div>
     </AbsoluteFill>
   );

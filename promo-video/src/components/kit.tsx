@@ -114,13 +114,58 @@ const StatusBar: React.FC<{ dark: boolean; time: string }> = ({ dark, time }) =>
   );
 };
 
-/** Capture d'écran (rendu @3x) affichée dans le repère CSS de l'écran, avec défilement optionnel. */
-export const Screen: React.FC<{ src: string; scroll?: number; cssH?: number; tabbar?: string; style?: React.CSSProperties }> = ({ src, scroll = 0, cssH, tabbar, style }) => (
-  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...style }}>
-    <Img src={staticFile(`screens/${src}`)} style={{ position: 'absolute', left: 0, top: -scroll, width: SCREEN_CSS_W, height: cssH, display: 'block' }} />
-    {tabbar && <Img src={staticFile(`screens/${tabbar}`)} style={{ position: 'absolute', left: 0, bottom: 0, width: SCREEN_CSS_W, height: 61, display: 'block' }} />}
-  </div>
-);
+/** Hauteur (px CSS) de la barre d'état dessinée : la capture web n'en a pas, son contenu est décalé d'autant. */
+export const STATUS_H = 26;
+const TABBAR_H = 61;
+
+/**
+ * Capture d'écran (rendu @3x) dans le repère CSS de l'écran, avec défilement optionnel.
+ * Le contenu commence sous la barre d'état (bande pleine couleur de fond, comme sur un vrai téléphone).
+ * pinTabbar : pour une capture 844 qui contient la barre d'onglets, la garde collée en bas.
+ */
+export const Screen: React.FC<{ src: string; scroll?: number; cssH?: number; tabbar?: string; pinTabbar?: boolean; dark?: boolean; style?: React.CSSProperties }> = ({
+  src, scroll = 0, cssH = SCREEN_CSS_H, tabbar, pinTabbar, dark, style,
+}) => {
+  const bg = dark ? C.darkBg : C.background;
+  const url = staticFile(`screens/${src}`);
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: bg, ...style }}>
+      <Img src={url} style={{ position: 'absolute', left: 0, top: STATUS_H - scroll, width: SCREEN_CSS_W, height: cssH, display: 'block' }} />
+      {pinTabbar && (
+        <div style={{ position: 'absolute', left: 0, bottom: 0, width: SCREEN_CSS_W, height: TABBAR_H, overflow: 'hidden' }}>
+          <Img src={url} style={{ position: 'absolute', left: 0, top: -(cssH - TABBAR_H), width: SCREEN_CSS_W, height: cssH, display: 'block' }} />
+        </div>
+      )}
+      {tabbar && <Img src={staticFile(`screens/${tabbar}`)} style={{ position: 'absolute', left: 0, bottom: 0, width: SCREEN_CSS_W, height: TABBAR_H, display: 'block' }} />}
+      <div style={{ position: 'absolute', left: 0, top: 0, width: SCREEN_CSS_W, height: STATUS_H, background: bg }} />
+    </div>
+  );
+};
+
+/**
+ * Notification Android de l'app, dessinée en vectoriel (nette à toute taille).
+ * Texte identique à celui que l'app programme (src/lib/notifications.ts + groupedNotificationBody).
+ */
+export const NOTIF_TITLE = 'Bonjour ! 3 plantes t’attendent';
+export const NOTIF_BODY = 'Vérifie la terre de ta Monstera Deliciosa et de 2 autres plantes.';
+export const Notif: React.FC<{ width: number; style?: React.CSSProperties }> = ({ width, style }) => {
+  const u = width / 700; // dessinée pour 700 px de large
+  return (
+    <div style={{ width, boxSizing: 'border-box', display: 'flex', gap: 22 * u, padding: `${24 * u}px ${28 * u}px ${26 * u}px`, borderRadius: 34 * u, background: '#FFFFFF', border: `${1.5 * u}px solid ${alpha(C.onSurface, 0.07)}`, fontFamily: FONT.sans, ...style }}>
+      <div style={{ flex: 'none', marginTop: 2 * u }}>
+        <AppIcon size={64 * u} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 26 * u, fontWeight: 500, color: C.onSurfaceVariant }}>
+          <span>Mind the Pot · 08:30</span>
+          <span>maintenant</span>
+        </div>
+        <div style={{ marginTop: 6 * u, fontSize: 34 * u, fontWeight: 700, color: C.onSurface, letterSpacing: '-0.01em', lineHeight: 1.15 }}>{NOTIF_TITLE}</div>
+        <div style={{ marginTop: 6 * u, fontSize: 32 * u, fontWeight: 400, color: C.onSurfaceVariant, lineHeight: 1.25 }}>{NOTIF_BODY}</div>
+      </div>
+    </div>
+  );
+};
 
 // ───────────────────────── Texte cinétique ─────────────────────────
 

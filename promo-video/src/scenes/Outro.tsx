@@ -1,10 +1,10 @@
 // Plan 10 (outro-group-photo-launch) : un élément de chaque plan vole vers le centre et entoure le logo,
 // le logo est tamponné sur le temps 96, mouvement de grue, lumière de scène, pollen qui monte, tenue finale.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, hash01, mix, ramp, softShadow, springAt } from '../lib/motion';
-import { AppIcon, Chip, Ico, Odometer, Paper } from '../components/kit';
+import { AppIcon, Ico, Notif, Odometer, Paper } from '../components/kit';
 import { Plant, type Species } from '../components/Plant';
 import { GrowthScene } from '../GrowthPhoto';
 import { BEAT, SHOTS } from '../timeline';
@@ -22,29 +22,24 @@ export const Outro: React.FC = () => {
   const slowPush = 0.035 * ramp(f, 36, DUR - 36, EASE.smooth);
   const back = ramp(f, STAMP - 2, 8, EASE.out); // les éléments reculent quand le logo arrive
 
+  // Un élément par grand moment du film ; tous à ≥ 96 px des bords, au-dessus du logo (zones sûres TikTok / Reels).
   const els: El[] = [
-    { cue: 3, x: 540, y: 330, dx: 0, dy: -480, rot: -2.5, node: (
-      <div style={{ width: 700, height: 172, borderRadius: 32, overflow: 'hidden', boxShadow: softShadow(20, { color: '#1b3a36' }) }}>
-        <Img src={staticFile('screens/notif-card.png')} style={{ width: 700, height: 172, display: 'block' }} />
-      </div>) },
-    { cue: 6, x: 230, y: 610, dx: -460, dy: -120, rot: -6, node: (
+    { cue: -3, x: 540, y: 330, dx: 0, dy: -480, rot: -2.5, node: (
+      <div style={{ borderRadius: 34, boxShadow: softShadow(20, { color: '#1b3a36' }) }}><Notif width={700} /></div>) },
+    { cue: 0, x: 250, y: 650, dx: -460, dy: -120, rot: -6, node: (
       <div style={{ width: 300, padding: 14, paddingBottom: 18, background: '#fff', borderRadius: 20, boxShadow: softShadow(18, { color: '#1b3a36' }) }}>
         <div style={{ width: 272, height: 204, borderRadius: 12, overflow: 'hidden' }}><GrowthScene growth={1} width={272} height={204} frame={f} /></div>
-        <div style={{ fontFamily: FONT.serif, fontSize: 34, marginTop: 10, color: C.onSurface }}>Aujourd’hui</div>
+        <div style={{ fontFamily: FONT.serif, fontSize: 36, marginTop: 10, color: C.onSurface }}>Aujourd’hui</div>
       </div>) },
-    { cue: 9, x: 800, y: 650, dx: 520, dy: -100, rot: 5, node: (
-      <div style={{ padding: '18px 34px', borderRadius: 34, background: C.primary, color: '#fff', boxShadow: softShadow(18, { color: '#0b2421' }), display: 'flex', alignItems: 'flex-end', gap: 12 }}>
-        <Odometer value={150} digits={3} size={96} color="#fff" />
-        <span style={{ fontFamily: FONT.serif, fontSize: 48, marginBottom: 14 }}>plantes</span>
+    { cue: 3, x: 785, y: 575, dx: 520, dy: -100, rot: 5, node: (
+      <div style={{ padding: '16px 32px', borderRadius: 34, background: C.primary, color: '#fff', boxShadow: softShadow(18, { color: '#0b2421' }), display: 'flex', alignItems: 'flex-end', gap: 12 }}>
+        <Odometer value={150} digits={3} size={92} color="#fff" />
+        <span style={{ fontFamily: FONT.serif, fontSize: 46, marginBottom: 14 }}>plantes</span>
       </div>) },
-    { cue: 12, x: 320, y: 1405, dx: -520, dy: 220, rot: 4, node: (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px 30px 18px 18px', borderRadius: 999, background: C.statusPostponed, color: '#fff', fontFamily: FONT.sans, fontWeight: 600, fontSize: 40, boxShadow: softShadow(18, { color: '#1B2C35' }) }}>
-        <Ico k="snooze" size={42} /> Encore humide <span style={{ fontFamily: FONT.mono, background: C.statusPostponedContainer, color: C.statusPostponed, borderRadius: 999, padding: '4px 16px' }}>+4 j</span>
+    { cue: 6, x: 735, y: 728, dx: 500, dy: 120, rot: 3, node: (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 26px 14px 16px', borderRadius: 999, background: C.statusPostponed, color: '#fff', fontFamily: FONT.sans, fontWeight: 600, fontSize: 36, whiteSpace: 'nowrap', boxShadow: softShadow(18, { color: '#1B2C35' }) }}>
+        <Ico k="snooze" size={38} /> Encore humide <span style={{ fontFamily: FONT.mono, background: C.statusPostponedContainer, color: C.statusPostponed, borderRadius: 999, padding: '2px 14px' }}>+4 j</span>
       </div>) },
-    { cue: 15, x: 820, y: 1400, dx: 480, dy: 240, rot: -4, node: (
-      <Chip icon={<Ico k="calendar" size={34} />} size={40}>Calendrier</Chip>) },
-    { cue: 18, x: 570, y: 1515, dx: 0, dy: 460, rot: 3, node: (
-      <Chip icon={<Ico k="key" size={34} />} size={40}>Plant-Sitter</Chip>) },
   ];
 
   const iconS = springAt(f, STAMP, { damping: 12, stiffness: 180 });
@@ -52,6 +47,7 @@ export const Outro: React.FC = () => {
   const stage = ramp(f, STAMP, 10, EASE.out) * (1 - 0.4 * ramp(f, STAMP + 12, 20, EASE.smooth));
   const tagIn = ramp(f, STAMP + 34, 14, EASE.out);
   const rule = ramp(f, STAMP + 30, 12, EASE.out);
+  const cta = springAt(f, STAMP + 50, { damping: 13, stiffness: 170 });
 
   return (
     <AbsoluteFill>
@@ -99,6 +95,15 @@ export const Outro: React.FC = () => {
             <div style={{ margin: '26px auto 0', width: 560 * rule, height: 4, borderRadius: 2, background: C.accent }} />
             <div style={{ marginTop: 22, fontFamily: FONT.sans, fontWeight: 500, fontSize: 42, color: C.onSurfaceVariant, opacity: tagIn, transform: `translateY(${(1 - tagIn) * 16}px)` }}>
               Plantes illimitées · Gratuit · Sans compte
+            </div>
+          </div>
+          {/* appel à l'action */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 1350, display: 'flex', justifyContent: 'center', opacity: clamp(cta * 2, 0, 1), transform: `translateY(${(1 - cta) * 40}px) scale(${mix(0.9, 1, cta)})` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '20px 40px 20px 22px', borderRadius: 999, background: C.primary, color: '#fff', fontFamily: FONT.sans, fontWeight: 600, fontSize: 48, letterSpacing: '-0.015em', whiteSpace: 'nowrap', boxShadow: softShadow(22, { color: '#0b2421', strength: 1.2 }) }}>
+              <span style={{ width: 64, height: 64, borderRadius: 32, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width={34} height={34} viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" stroke={C.primary} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              Télécharge l’app · lien en bio
             </div>
           </div>
           {/* pollen qui monte */}

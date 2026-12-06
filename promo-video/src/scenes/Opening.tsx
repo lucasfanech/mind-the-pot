@@ -39,9 +39,10 @@ export const Opening: React.FC = () => {
   const leafY = mix(860, 1560, leafT * leafT);
   const leafX = 330 + Math.sin(leafT * 7) * 60;
 
-  // Goutte : apparaît en haut, chute accélérée jusqu'au rebord du pot pile sur le drop.
-  const dropT = ramp(f, DROP_F - 22, 22, (t) => t * t);
-  const dropY = mix(-120, SOIL_Y - 60, dropT);
+  // Goutte : naît sous le sous-titre (elle ne le traverse pas), chute accélérée jusqu'à la terre pile sur le drop.
+  const dropT = ramp(f, DROP_F - 18, 18, (t) => t * t);
+  const dropY = mix(770, SOIL_Y - 60, dropT);
+  const dropIn = ramp(f, DROP_F - 18, 4, EASE.out);
 
   // Éclaboussure.
   const splash = d >= 0 ? ramp(f, DROP_F, 26, EASE.out) : 0;
@@ -81,7 +82,7 @@ export const Opening: React.FC = () => {
         )}
         {/* goutte */}
         {f >= DROP_F - 22 && f < DROP_F + 1 && (
-          <div style={{ position: 'absolute', left: 540 - 30, top: dropY, transform: `scaleY(${1 + dropT * 0.35})` }}>
+          <div style={{ position: 'absolute', left: 540 - 30, top: dropY, opacity: dropIn, transform: `scale(${mix(0.4, 1, dropIn)}) scaleY(${1 + dropT * 0.35})` }}>
             <Drop size={60} color={C.primaryContainer} />
           </div>
         )}

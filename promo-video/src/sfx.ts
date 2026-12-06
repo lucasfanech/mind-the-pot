@@ -3,6 +3,7 @@
 import manifest from '../public/audio/sfx/audio-manifest.json';
 import { SHOTS, DROP_F, BEAT } from './timeline';
 import { popFrameOf } from './scenes/Journal';
+import { PICKER_S0, PICKER_STEP } from './scenes/Picker';
 
 export type Sfx = { from: number; src: string; volume: number; dur?: number; note: string };
 
@@ -18,7 +19,7 @@ const F = {
   drop: 'fs-166325-gain20.mp3', // goutte d'eau, studio
   splash: 'fs-398039.mp3', // petite éclaboussure
   whoosh: 'fs-719637.mp3', // bambou, rapide
-  swish: 'fs-389590.mp3', // swing court et doux
+  swish: 'fs-389590-gain12.mp3', // swing court et doux (+12 dB)
   passBy: 'fs-877978.mp3', // souffle aérien gauche→droite
   shutter: 'fs-579883.mp3', // Pentax K1000
   switchClick: 'fs-278205.mp3', // interrupteur mécanique
@@ -40,7 +41,6 @@ const pin = (peakF: number, src: string, volume: number, note: string, dur?: num
 
 const S = SHOTS;
 const NAMES_STEP = BEAT * 1.5;
-const PICKER = { S0: 22, STEP: 21 };
 
 export const SFX: Sfx[] = [
   // 1. Ouverture : la goutte tombe sur le drop, éclaboussure.
@@ -71,18 +71,19 @@ export const SFX: Sfx[] = [
   pin(S.list.from + 7, F.passBy, 0.34, 'téléphone entre', 24),
   // 7. Journal : le téléphone monte, la photo est « prise », une photo à chaque fois sur la frise.
   pin(S.journal.from + 8, F.swish, 0.22, 'téléphone monte', 12),
-  pin(S.journal.from + 46, F.shutter, 0.55, 'déclic : on entre dans la photo', 10),
-  ...[1, 2, 3, 4].map((i) => pin(S.journal.from + popFrameOf(i) + 2, F.shutter, [0.26, 0.2, 0.24, 0.4][i - 1], `déclic carte ${i + 1}`, 8)),
+  pin(S.journal.from + 44, F.shutter, 0.6, 'déclic : la photo devient la première carte', 10),
+  ...[1, 2, 3, 4].map((i) => pin(S.journal.from + popFrameOf(i) + 2, F.shutter, [0.38, 0.32, 0.36, 0.52][i - 1], `déclic carte ${i + 1}`, 8)),
   pin(S.journal.from + 120, F.passBy, 0.28, 'travelling de la frise', 24),
   // 8. Sélecteur : le téléphone monte, chaque ligne s'enclenche, bascule en mode sombre.
   pin(S.picker.from + 6, F.whoosh, 0.3, 'téléphone monte', 14),
   ...[0, 1, 2, 3, 4, 5].map((k) =>
-    pin(S.picker.from + PICKER.S0 + k * PICKER.STEP + 3, k % 2 ? F.key : F.switchClick, [0.34, 0.26, 0.3, 0.22, 0.26, 0.2][k], `cran ${k + 2}`, 8),
+    pin(S.picker.from + PICKER_S0 + k * PICKER_STEP + 3, k % 2 ? F.key : F.switchClick, [0.34, 0.26, 0.3, 0.22, 0.26, 0.2][k], `cran ${k + 2}`, 8),
   ),
-  pin(S.picker.from + PICKER.S0 + 5 * PICKER.STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
+  pin(S.picker.from + PICKER_S0 + 5 * PICKER_STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
   // 9. Outro : montée → tampon du logo → scintillement (riser → impact → sparkle).
-  pin(S.outro.from + 9, F.passBy, 0.3, 'les éléments volent vers le centre', 24),
+  pin(S.outro.from + 4, F.passBy, 0.3, 'les éléments volent vers le centre', 24),
   pin(S.outro.from + Math.round(2 * BEAT), F.riser, 0.32, 'montée vers le tampon', 72),
   pin(S.outro.from + Math.round(2 * BEAT), F.thump, 0.46, 'tampon du logo', 45),
   pin(S.outro.from + Math.round(2 * BEAT) + 16, F.twinkle, 0.42, 'la feuille du logo pousse', 75),
+  pin(S.outro.from + Math.round(2 * BEAT) + 53, F.switchClick, 0.32, 'appel à l’action', 8),
 ];

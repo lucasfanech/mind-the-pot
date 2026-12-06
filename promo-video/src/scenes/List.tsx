@@ -13,7 +13,7 @@ const scrollAt = (f: number) => 1240 * ramp(f, 8, 62, BRAKE);
 
 export const List: React.FC = () => {
   const f = useCurrentFrame();
-  const enter = ramp(f, 0, 14, EASE.snappy);
+  const enter = ramp(f, -4, 14, EASE.snappy); // pré-lancée : pas d'image vide à la coupe
   const scroll = scrollAt(f);
   const v = Math.abs(velocity(scrollAt, f));
   const pose = { x: 540 + (1 - enter) * 900, y: 1210, w: 600, rx: 8, ry: mix(-26, 14, enter) - 6 * ramp(f, 14, DUR, EASE.smooth), rz: 0 };

@@ -24,7 +24,7 @@ const WAVE_SPAN = 56; // durée de propagation
 const TRAVEL = 16; // pousse de chaque plante
 
 const startOf = (c: number, r: number) => {
-  if (c === CC && r === CR) return 0;
+  if (c === CC && r === CR) return -8; // la première plante est déjà en train de pousser à l'image 0
   const d = Math.hypot(c - CC, (r - CR) * 1.1) / MAXD;
   return WAVE0 + d * WAVE_SPAN + hash01(c * 17 + r * 3) * 3;
 };
@@ -51,7 +51,7 @@ export const Field: React.FC = () => {
   const landed = f >= LAND - 2;
   const slam = landed ? 1 + 0.1 * (1 - ramp(f, LAND - 2, 12, EASE.out)) : 1;
   const push = 1 + 0.045 * ramp(f, 0, DUR, EASE.smooth);
-  const intro = ramp(f, 0, 10, EASE.out);
+  const intro = ramp(f, -5, 10, EASE.out);
 
   return (
     <AbsoluteFill>
@@ -61,10 +61,10 @@ export const Field: React.FC = () => {
         <span style={{ display: 'inline-flex', color: C.primary, lineHeight: 1 }}>
           <Odometer value={count} digits={3} size={230} color={C.primary} vel={vel} />
         </span>
-        <span style={{ fontFamily: FONT.serif, fontWeight: 600, fontSize: 110, color: C.onSurface, marginBottom: 26, letterSpacing: '-0.02em' }}>{count >= 1.5 ? 'plantes' : 'plante'}</span>
+        <span style={{ fontFamily: FONT.serif, fontWeight: 600, fontSize: 110, color: C.onSurface, marginBottom: 26, letterSpacing: '-0.02em' }}>{Math.round(count) >= 2 ? 'plantes' : 'plante'}</span>
       </div>
       <div style={{ position: 'absolute', left: 60, right: 60, top: 540 }}>
-        <WordsIn words={['Et', { t: 'aucune', italic: true, color: C.accent }, 'oubliée.']} start={LAND + 2} each={4} size={76} color={C.onSurfaceVariant} />
+        <WordsIn words={['Chacune', 'à', { t: 'son', italic: true, color: C.accent }, { t: 'rythme.', italic: true, color: C.accent }]} start={LAND + 2} each={4} size={76} color={C.onSurfaceVariant} />
       </div>
       {/* champ de plantes */}
       <div style={{ position: 'absolute', left: 20, top: TOP, width: 1040, height: CELL_H * ROWS, transform: `scale(${push})`, transformOrigin: `${CC * CELL_W + CELL_W / 2}px ${CR * CELL_H}px` }}>

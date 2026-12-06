@@ -5,22 +5,26 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, mix, mixColor, ramp, softShadow } from '../lib/motion';
 import { Ico, Paper, Phone, Screen } from '../components/kit';
-import { SHOTS } from '../timeline';
+import { BEAT, SHOTS } from '../timeline';
 
 const DUR = SHOTS.picker.dur;
 type IcoK = React.ComponentProps<typeof Ico>['k'];
+// Aucune zone vide de l'app à l'écran : chaque capture est cadrée sur du contenu (barre d'onglets épinglée en bas).
 const ITEMS: { label: string; ico: IcoK; screen: React.ReactNode; dark?: boolean }[] = [
-  { label: '7 soins par plante', ico: 'leaf', screen: <Screen src="plante-tall.png" scroll={380} cssH={2400} /> },
-  { label: 'Un calendrier clair', ico: 'calendar', screen: <Screen src="calendrier.png" cssH={844} /> },
-  { label: 'Un suivi sans culpabilité', ico: 'chart', screen: <Screen src="suivi.png" cssH={844} /> },
-  { label: '55 fiches de soin', ico: 'book', screen: <Screen src="catalogue.png" cssH={844} /> },
-  { label: '12 guides pas à pas', ico: 'list', screen: <Screen src="guides.png" cssH={844} /> },
-  { label: 'Mode Plant-Sitter', ico: 'key', screen: <Screen src="plant-sitter.png" cssH={844} /> },
-  { label: 'Mode sombre', ico: 'moon', screen: <Screen src="today-dark.png" cssH={844} />, dark: true },
+  { label: 'Chaque soin, son rythme', ico: 'leaf', screen: <Screen src="plante-edit-tall.png" scroll={280} cssH={2400} /> },
+  { label: 'Un calendrier clair', ico: 'calendar', screen: <Screen src="calendrier.png" pinTabbar /> },
+  { label: 'Un suivi sans culpabilité', ico: 'chart', screen: <Screen src="suivi.png" pinTabbar /> },
+  { label: '55 fiches de soin', ico: 'book', screen: <Screen src="catalogue.png" /> },
+  { label: '12 guides pas à pas', ico: 'list', screen: <Screen src="guides.png" /> },
+  { label: 'Mode Plant-Sitter', ico: 'key', screen: <Screen src="plant-sitter.png" /> },
+  { label: 'Mode sombre', ico: 'moon', screen: <Screen src="today-dark.png" pinTabbar dark />, dark: true },
 ];
-const S0 = 22;
-const STEP = 21;
-const HOLD = 5 / 14;
+/** Un arrêt tous les 2 temps (~1 s) : assez long pour lire la ligne et voir l'écran. */
+export const PICKER_S0 = 2 * BEAT;
+export const PICKER_STEP = 2 * BEAT;
+const S0 = PICKER_S0;
+const STEP = PICKER_STEP;
+const HOLD = 0.55;
 const OUT_QUINT = bezier(0.22, 1, 0.36, 1);
 const ROW = 92;
 const TOP = 250;
@@ -38,7 +42,7 @@ export const Picker: React.FC = () => {
   const f = useCurrentFrame();
   const pos = posAt(f);
   const dark = clamp(pos - (ITEMS.length - 2), 0, 1);
-  const enter = ramp(f, 0, 16, EASE.snappy);
+  const enter = ramp(f, -4, 16, EASE.snappy); // pré-lancée : pas d'image vide à la coupe
   const cur = Math.min(ITEMS.length - 1, Math.floor(pos));
   const frac = pos - cur;
   const land = (() => {

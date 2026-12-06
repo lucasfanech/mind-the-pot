@@ -28,10 +28,10 @@ Edits: None.
 ~~~
 
 ~~~text
-fs-389590.mp3 — Swing Woosh by Jofae
+fs-389590-gain12.mp3 — Swing Woosh by Jofae
 https://freesound.org/people/Jofae/sounds/389590/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
-Edits: None.
+Edits: Gain +12 dB (ffmpeg volume=12dB), re-encoded MP3 48 kHz VBR q2
 ~~~
 
 ~~~text
