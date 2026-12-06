@@ -1,0 +1,4 @@
+node_modules/
+# Rendus (MP4, images de contrôle) : régénérables avec npm run render
+out/
+*.log
