@@ -17,7 +17,7 @@ Compagnon d'entretien des plantes d'intérieur, calme et sans culpabilité. Appl
 | Suivi | Soins des 30 derniers jours, arrosages évités, semaines d'affilée, soins par semaine, rythmes appris, journal filtrable avec date et heure. |
 | Soin oublié | Saisie après coup d'un soin passé, avec l'heure si on la connaît, qui alimente le rythme. |
 | Calendrier | Vue mois et semaine, pastilles d'état (à faire, retard, reporté, fait) avec légende et libellés. |
-| Réglages | Heure de la notification du matin, rappel du soir facultatif, ajustement saisonnier, thème clair / sombre, couleur d'accent (5) et langue, plant-sitter, Mind the Pot+, données. |
+| Réglages | Heure de la notification du matin, rappel du soir facultatif, ajustement saisonnier (hémisphère nord ou sud), thème clair / sombre, couleur d'accent (5) et langue, plant-sitter, Mind the Pot+, données. |
 | Plant-Sitter | Lien + code PIN, checklist jour par jour, sans compte côté gardien. |
 | Mind the Pot+ | Paywall discret : tout le nécessaire reste gratuit. Abonnement Google Play (14 jours d'essai, puis 24 €/an) qui retire les pubs, restauration des achats, lien vers la gestion de l'abonnement. |
 
@@ -168,4 +168,4 @@ npm run typecheck
 
 - **Plant-sitter** : le lien ouvre la checklist dans l'app (lien `mindthepot://gardien?...`). Pour un gardien sans l'app, il faut héberger une page web et définir `EXPO_PUBLIC_SITTER_URL` ; les coches du gardien ne remontent pas chez le propriétaire (pas de serveur).
 - **Widgets d'écran d'accueil**, **foyer partagé** et fonctions Mind the Pot+ (identification photo, diagnostic, luxmètre) : non implémentés (code natif ou serveur nécessaires).
-- Ajustement saisonnier calé sur l'hémisphère nord.
+- **Saisons** : deux modèles seulement, hémisphère nord ou sud (déduit de la région du téléphone, réglable dans Réglages › Ajustement saisonnier). Au sud, les saisons et le calendrier du potager sont décalés de 6 mois ; pas de modèle propre aux climats tropicaux (saison sèche / saison des pluies).

@@ -1,12 +1,16 @@
 // Catalogue de plantes : fiches de soin et rythmes de départ indicatifs.
 // Le calendrier adaptatif affine ensuite les rythmes à partir de ce que l'utilisateur observe.
 import { liveRecord, tr } from '../i18n/index.ts';
+import { shiftMonth } from './hemisphere.ts';
 import type { CareType } from './types.ts';
 
 export type SpeciesCategory = 'interieur' | 'succulente' | 'balcon' | 'aromatique' | 'potager';
 export type Light = 'soleil' | 'vive' | 'indirecte' | 'mi-ombre';
 export type Humidity = 'faible' | 'moyenne' | 'elevee';
-/** Mois 1–12, bornes incluses ; [11, 2] = de novembre à février. */
+/**
+ * Mois 1–12, bornes incluses ; [11, 2] = de novembre à février.
+ * Calendrier de l'hémisphère nord : décalé de 6 mois à l'affichage et au calcul dans le sud (lib/hemisphere).
+ */
 export type MonthRange = [number, number];
 
 export interface SpeciesPreset {
@@ -527,12 +531,15 @@ export function findSpecies(query: string): SpeciesPreset[] {
   return searchSpecies(query).slice(0, 4);
 }
 
-/** Nom du mois 1–12 dans la langue de l'interface. */
+/**
+ * Nom, dans la langue de l'interface, d'un mois 1–12 du catalogue (calendrier nord) tel qu'il tombe
+ * chez l'utilisateur : dans l'hémisphère sud, le juillet du catalogue s'affiche « janvier ».
+ */
 export function monthName(month: number): string {
-  return tr().dates.months[(month - 1 + 12) % 12];
+  return tr().dates.months[(shiftMonth(month) - 1 + 12) % 12];
 }
 
-/** "mars → mai", "toute l'année" */
+/** "mars → mai", "toute l'année" (mois du catalogue, affichés dans l'hémisphère de l'utilisateur). */
 export function monthsLabel(range: MonthRange): string {
   const [a, b] = range;
   if ((b - a + 12) % 12 === 11) return tr().labels.allYear;

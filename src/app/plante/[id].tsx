@@ -12,7 +12,7 @@ import { SeasonStrip, SpeciesFacts } from '@/components/SpeciesInfo';
 import { Txt } from '@/components/Txt';
 import { Badge, Button, Card, ListGroup, RoundButton, Screen, Section, SectionHeader, Tag, ThemeToggle, TopBar, type Tone } from '@/components/ui';
 import { tr } from '@/i18n';
-import { CARE_META, CARE_TYPES, defaultSnoozeDays, effectiveInterval, isOutOfSeason, isPaused, logTime, nextDueOf } from '@/lib/care';
+import { CARE_META, CARE_TYPES, defaultSnoozeDays, effectiveInterval, isOutOfSeason, isPaused, logTime, nextDueOf, referenceMonthOf } from '@/lib/care';
 import { diffDays, formatDue, formatInterval, formatMonthShortYear, formatShort, fromKey, monthOf } from '@/lib/dates';
 import { guidesFor } from '@/lib/guides';
 import { monthName, speciesForPlant } from '@/lib/species';
@@ -23,7 +23,7 @@ import { useToday } from '@/store/ui';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
 
-/** Saison de chaque mois (janvier d'abord), pour les échéances lointaines. */
+/** Saison de chaque mois (janvier d'abord, calendrier nord), pour les échéances lointaines. */
 const SEASON_OF_MONTH = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'] as const;
 
 function taskStatus(task: CareTask, today: string, seasonal: boolean): string {
@@ -37,7 +37,8 @@ function taskStatus(task: CareTask, today: string, seasonal: boolean): string {
   if (n < 0) return st.lateBy(t.dates.days(-n));
   if (n > 60) {
     const d = fromKey(task.nextDue);
-    return st.seasonYear(st.seasons[SEASON_OF_MONTH[d.getMonth()]], d.getFullYear());
+    // Dans l'hémisphère sud, une échéance de juillet tombe en hiver.
+    return st.seasonYear(st.seasons[SEASON_OF_MONTH[referenceMonthOf(task.nextDue) - 1]], d.getFullYear());
   }
   if (n === 1) return t.dates.tomorrow;
   return st.inDays(n);

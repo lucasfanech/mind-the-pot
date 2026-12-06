@@ -1,0 +1,42 @@
+<fr-FR>
+Bienvenue dans Mind the Pot, la première version !
+• Un rappel groupé le matin pour toutes tes plantes
+• Vérifie la terre : le rythme d'arrosage s'ajuste tout seul
+• 7 soins suivis : arrosage, engrais, brumisation, rotation, taille, rempotage, récolte
+• 55 fiches de soin hors ligne, sans compte
+</fr-FR>
+<en-US>
+Welcome to Mind the Pot, the first version!
+• One grouped morning reminder for all your plants
+• Check the soil: the watering rhythm adjusts on its own
+• 7 kinds of care: watering, fertilizer, misting, rotating, pruning, repotting, harvest
+• 55 offline care guides, no account needed
+</en-US>
+<es-ES>
+¡Bienvenido a Mind the Pot, la primera versión!
+• Un solo aviso por la mañana para todas tus plantas
+• Comprueba la tierra: el ritmo de riego se ajusta solo
+• 7 cuidados: riego, abono, pulverización, rotación, poda, trasplante y cosecha
+• 55 fichas de cuidado sin conexión y sin cuenta
+</es-ES>
+<it-IT>
+Benvenuto in Mind the Pot, la prima versione!
+• Un unico promemoria al mattino per tutte le tue piante
+• Controlla il terriccio: il ritmo di annaffiatura si regola da solo
+• 7 cure: annaffiatura, concime, nebulizzazione, rotazione, potatura, rinvaso e raccolta
+• 55 schede di cura offline, senza account
+</it-IT>
+<de-DE>
+Willkommen bei Mind the Pot, der ersten Version!
+• Eine gebündelte Erinnerung am Morgen für alle deine Pflanzen
+• Erde prüfen: Der Gießrhythmus passt sich von selbst an
+• 7 Pflegearten: Gießen, Düngen, Besprühen, Drehen, Schneiden, Umtopfen und Ernten
+• 55 Pflegesteckbriefe offline, ohne Konto
+</de-DE>
+<pt-BR>
+Boas-vindas ao Mind the Pot, a primeira versão!
+• Um único lembrete pela manhã para todas as suas plantas
+• Confira a terra: o ritmo de rega se ajusta sozinho
+• 7 cuidados: rega, adubo, borrifação, rotação, poda, troca de vaso e colheita
+• 55 fichas de cuidado offline, sem conta
+</pt-BR>

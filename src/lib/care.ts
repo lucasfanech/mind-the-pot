@@ -2,6 +2,7 @@
 // Module pur (aucune dépendance React) pour pouvoir le tester avec `npm test`.
 import { tr } from '../i18n/index.ts';
 import { addDays, diffDays, monthOf, timeOfIso, toKey, type DayKey } from './dates.ts';
+import { getHemisphere, shiftMonth, type Hemisphere } from './hemisphere.ts';
 import type { CareLog, CareTask, CareType, Plant } from './types.ts';
 
 export const CARE_TYPES: CareType[] = ['water', 'fertilize', 'mist', 'rotate', 'prune', 'repot', 'harvest'];
@@ -51,12 +52,21 @@ export function inMonthRange(month: number, range: [number, number]): boolean {
 
 // ---------- Saisons ----------
 
+/**
+ * Mois 1–12 du calendrier de référence (hémisphère nord, celui du catalogue et de `CareTask.months`)
+ * qui correspond au jour `day` chez l'utilisateur : au sud, un jour de juillet compte comme janvier.
+ */
+export function referenceMonthOf(day: DayKey, h: Hemisphere = getHemisphere()): number {
+  return shiftMonth(monthOf(day) + 1, h);
+}
+
 export type Season = 'winter' | 'summer' | 'mid';
 
-export function seasonOf(day: DayKey): Season {
-  const m = monthOf(day);
-  if (m === 11 || m <= 1) return 'winter';
-  if (m >= 5 && m <= 7) return 'summer';
+/** Hiver de décembre à février, été de juin à août (l'inverse dans l'hémisphère sud). */
+export function seasonOf(day: DayKey, h: Hemisphere = getHemisphere()): Season {
+  const m = referenceMonthOf(day, h);
+  if (m === 12 || m <= 2) return 'winter';
+  if (m >= 6 && m <= 8) return 'summer';
   return 'mid';
 }
 
@@ -82,13 +92,13 @@ export function effectiveInterval(task: CareTask, day: DayKey, seasonalAdjust: b
 
 /** Hors de ses mois actifs (récolte…) ou en pause hivernale (engrais, si l'ajustement saisonnier est actif). */
 export function isPaused(task: CareTask, day: DayKey, seasonalAdjust: boolean): boolean {
-  if (task.months && !inMonthRange(monthOf(day) + 1, task.months)) return true;
+  if (isOutOfSeason(task, day)) return true;
   return seasonalAdjust && CARE_META[task.type].winterPause && seasonOf(day) === 'winter';
 }
 
 /** Hors saison à cause des mois actifs de la tâche (et non de l'hiver). */
 export function isOutOfSeason(task: CareTask, day: DayKey): boolean {
-  return !!task.months && !inMonthRange(monthOf(day) + 1, task.months);
+  return !!task.months && !inMonthRange(referenceMonthOf(day), task.months);
 }
 
 /**

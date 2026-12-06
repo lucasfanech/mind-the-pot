@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { tr } from '@/i18n';
 import { inMonthRange } from '@/lib/care';
+import { shiftMonth } from '@/lib/hemisphere';
 import { HUMIDITY_LABEL, LEVEL_LABEL, LIGHT_LABEL, monthsLabel, petLabel, type SpeciesPreset } from '@/lib/species';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
@@ -46,7 +47,10 @@ export function PetNote({ species }: { species: SpeciesPreset }) {
   );
 }
 
-/** Frise des 12 mois : semis/plantation et récolte (potager, aromatiques). */
+/**
+ * Frise des 12 mois : semis/plantation et récolte (potager, aromatiques).
+ * Les mois de la fiche (calendrier nord) sont décalés de 6 mois dans l'hémisphère sud.
+ */
 export function SeasonStrip({ species, month }: { species: SpeciesPreset; month: number }) {
   const { c } = useAppTheme();
   if (!species.sow && !species.harvest) return null;
@@ -73,7 +77,7 @@ export function SeasonStrip({ species, month }: { species: SpeciesPreset; month:
                     alignSelf: 'stretch',
                     height: 10,
                     borderRadius: 3,
-                    backgroundColor: r.range && inMonthRange(m, r.range) ? r.color : c.surfaceContainer,
+                    backgroundColor: r.range && inMonthRange(shiftMonth(m), r.range) ? r.color : c.surfaceContainer,
                   }}
                 />
               ))}

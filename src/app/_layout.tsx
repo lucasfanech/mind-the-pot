@@ -19,6 +19,7 @@ import { initAds } from '@/ads/ads';
 import { initBilling } from '@/billing/billing';
 import { ToastHost } from '@/components/Toast';
 import { resolveLang, setLang } from '@/i18n';
+import { resolveHemisphere, setHemisphere } from '@/lib/hemisphere';
 import { configureNotifications, rescheduleDaily } from '@/lib/notifications';
 import { useStore } from '@/store/store';
 import { useToday } from '@/store/ui';
@@ -101,6 +102,11 @@ export default function RootLayout() {
   const locales = useLocales();
   const lang = resolveLang(languagePref, locales.map((l) => l.languageCode));
   setLang(lang);
+  // Hémisphère (saisons, calendrier du potager) : choix des réglages, sinon la région du téléphone.
+  // Même principe que la langue : fixé pendant le rendu, arbre remonté quand il change.
+  const hemispherePref = useStore((s) => s.settings.hemisphere);
+  const hemisphere = resolveHemisphere(hemispherePref, locales.map((l) => l.regionCode));
+  setHemisphere(hemisphere);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -122,7 +128,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider value={navTheme}>
-          <View key={lang} style={{ flex: 1, backgroundColor: c.surface }}>
+          <View key={`${lang}-${hemisphere}`} style={{ flex: 1, backgroundColor: c.surface }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface }, animation: 'slide_from_right' }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
@@ -140,8 +146,8 @@ export default function RootLayout() {
             </Stack>
             <ToastHost />
           </View>
-          {/* Remontée au changement de langue : les notifications sont reprogrammées dans la nouvelle langue. */}
-          <NotificationSync key={`notifications-${lang}`} />
+          {/* Remontée au changement de langue ou d'hémisphère : notifications reprogrammées, pauses recalées. */}
+          <NotificationSync key={`notifications-${lang}-${hemisphere}`} />
           <AdsBootstrap />
           <BillingBootstrap />
           <StatusBar style={dark ? 'light' : 'dark'} />

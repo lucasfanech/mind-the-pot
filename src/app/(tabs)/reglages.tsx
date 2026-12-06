@@ -11,6 +11,7 @@ import { Txt } from '@/components/Txt';
 import { ListGroup, PillToggle, Screen, Section, SectionHeader, Segmented, Stepper, ThemeToggle } from '@/components/ui';
 import { LANG_NAMES, LANGS, resolveLang, tr, type LangPref } from '@/i18n';
 import { formatTime } from '@/lib/dates';
+import { getHemisphere, type HemispherePref } from '@/lib/hemisphere';
 import { PRIVACY_POLICY_URL } from '@/lib/legal';
 import { requestPermission } from '@/lib/notifications';
 import type { ThemeMode } from '@/lib/types';
@@ -129,6 +130,39 @@ function LanguagePicker() {
           })}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * Hémisphère des saisons (rythme d'hiver, pause de l'engrais, calendrier du potager).
+ * Auto suit la région du téléphone ; la racine remonte l'arbre quand l'hémisphère change.
+ */
+function HemisphereRow() {
+  const t = tr().settings.reminders;
+  const pref = useStore((s) => s.settings.hemisphere);
+  const update = useStore((s) => s.updateSettings);
+  // Hémisphère appliqué (en mode Auto : celui de la région du téléphone), fixé par la racine.
+  const winter = getHemisphere() === 'south' ? t.winterSouth : t.winterNorth;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
+      <View style={{ flex: 1 }}>
+        <Txt variant="labelMd" color="onSurfaceVariant">
+          {t.hemisphere}
+        </Txt>
+        <Txt variant="labelSm" color="onSurfaceVariant">
+          {pref === 'auto' ? t.fromRegion(winter) : winter}
+        </Txt>
+      </View>
+      <Segmented<HemispherePref>
+        value={pref}
+        onChange={(v) => update({ hemisphere: v })}
+        options={[
+          { value: 'auto', label: t.hemisphereAuto },
+          { value: 'north', label: t.hemisphereNorth },
+          { value: 'south', label: t.hemisphereSouth },
+        ]}
+      />
     </View>
   );
 }
@@ -284,11 +318,14 @@ export default function SettingsScreen() {
               ) : null}
             </View>
           ) : null}
-          <Row
-            title={ts.reminders.seasonal}
-            subtitle={ts.reminders.seasonalSubtitle}
-            right={<PillToggle label={ts.reminders.seasonal} value={settings.seasonalAdjust} onChange={(v) => update({ seasonalAdjust: v })} />}
-          />
+          <View>
+            <Row
+              title={ts.reminders.seasonal}
+              subtitle={ts.reminders.seasonalSubtitle}
+              right={<PillToggle label={ts.reminders.seasonal} value={settings.seasonalAdjust} onChange={(v) => update({ seasonalAdjust: v })} />}
+            />
+            <HemisphereRow />
+          </View>
         </ListGroup>
       </Section>
 

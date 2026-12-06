@@ -19,6 +19,15 @@ export default {
     eveningHourA11y: 'Heure du rappel du soir',
     seasonal: 'Ajustement saisonnier',
     seasonalSubtitle: "Allonge les intervalles en hiver (+30 %), les raccourcit un peu l'été et met l'engrais en pause",
+    /** Sous-ligne de l'ajustement saisonnier : hémisphère des saisons et du calendrier du potager. */
+    hemisphere: 'Hémisphère',
+    hemisphereAuto: 'Auto',
+    hemisphereNorth: 'Nord',
+    hemisphereSouth: 'Sud',
+    winterNorth: 'Hiver de décembre à février',
+    winterSouth: 'Hiver de juin à août',
+    /** Mode Auto : `winter` est winterNorth ou winterSouth. */
+    fromRegion: (winter: string) => `${winter}, selon la région du téléphone`,
     blockedTitle: 'Notifications bloquées',
     blockedBody: 'Active les notifications de Mind the Pot dans les réglages Android pour recevoir le rappel du matin.',
     later: 'Plus tard',

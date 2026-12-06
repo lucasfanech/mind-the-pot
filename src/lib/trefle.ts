@@ -194,6 +194,8 @@ export function toPreset(row: TrefleSpecies, query?: string): SpeciesPreset {
   const category = sibling?.category ?? guessCategory(row, genus);
   const base = sibling ?? DEFAULTS[category];
   const intervals: Partial<Record<CareType, number>> = { ...base.intervals };
+  // Mois de fructification de Trefle, sur le calendrier nord comme le catalogue :
+  // c'est l'affichage et le calcul des pauses qui les décalent de 6 mois dans l'hémisphère sud.
   const fruit = category === 'potager' ? monthRangeOf(row.growth?.fruit_months) : undefined;
   if (category === 'potager' && !intervals.harvest) intervals.harvest = DEFAULTS.potager.intervals.harvest;
 
