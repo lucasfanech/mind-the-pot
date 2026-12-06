@@ -225,20 +225,29 @@ export const Marker: React.FC<{ start: number; width: number; color?: string; du
 
 // ───────────────────────── Logo ─────────────────────────
 
-/** Icône de l'app : anneau ouvert sarcelle clair + feuille crème sur fond sombre. draw / leaf : 0 -> 1. */
-export const AppIcon: React.FC<{ size: number; draw?: number; leaf?: number; bg?: boolean; ring?: string; leafColor?: string }> = ({
-  size, draw = 1, leaf = 1, bg = true, ring = C.iconRing, leafColor = C.iconLeaf,
-}) => (
-  <svg width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
-    {bg && <rect x={0} y={0} width={100} height={100} rx={23} fill={C.iconBg} />}
-    {/* anneau ouvert en haut à droite (comme l'icône) */}
-    <path d="M 74.5 23.5 A 31 31 0 1 0 81 50" stroke={ring} strokeWidth={8} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - draw} />
-    <g transform={`translate(50 52) scale(${leaf}) rotate(-38)`}>
-      <path d="M0 15 C -15 4 -13 -14 0 -22 C 13 -14 15 4 0 15 Z" fill={leafColor} />
-      <path d="M0 21 L0 -14" stroke={bg ? C.iconBg : C.primary} strokeWidth={2.2} strokeLinecap="round" opacity={0.85} />
-    </g>
-  </svg>
-);
+/**
+ * Icône de l'app, relevée sur assets/images/icon.png (1024 px → repère 100) : coins r 17,7, anneau de rayon 21,9 et
+ * d'épaisseur 6,15 centré en (49,86 ; 50,04), ouvert de 12 h 30 à 3 h ; la feuille est découpée de l'icône réelle
+ * (public/brand/leaf.png, nervure comprise). draw : tracé de l'anneau, leaf : pousse de la feuille depuis sa tige (0 → 1).
+ */
+const LEAF = { x: 400 / 10.24, y: 402 / 10.24, w: 220 / 10.24, h: 270 / 10.24, ox: 422 / 10.24, oy: 667 / 10.24 };
+export const AppIcon: React.FC<{ size: number; draw?: number; leaf?: number; bg?: boolean }> = ({ size, draw = 1, leaf = 1, bg = true }) => {
+  const k = size / 100;
+  return (
+    <div style={{ position: 'relative', width: size, height: size, display: 'inline-block', verticalAlign: 'top' }}>
+      <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+        {bg && <rect x={0} y={0} width={100} height={100} rx={17.7} fill={C.iconBg} />}
+        <path d="M 50.13 28.14 A 21.9 21.9 0 1 0 71.76 49.77" stroke={C.iconRing} strokeWidth={6.15} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - draw} opacity={draw > 0.001 ? 1 : 0} />
+      </svg>
+      {leaf > 0.001 && (
+        <Img
+          src={staticFile('brand/leaf.png')}
+          style={{ position: 'absolute', left: LEAF.x * k, top: LEAF.y * k, width: LEAF.w * k, height: LEAF.h * k, transform: `scale(${leaf})`, transformOrigin: `${(LEAF.ox - LEAF.x) * k}px ${(LEAF.oy - LEAF.y) * k}px` }}
+        />
+      )}
+    </div>
+  );
+};
 
 // ───────────────────────── Puces ─────────────────────────
 
@@ -271,7 +280,7 @@ export const chipPop = (f: number, t0: number, side: -1 | 1, phase = 0): React.C
 
 // ───────────────────────── Icônes (style Material de l'app) ─────────────────────────
 
-export const Ico: React.FC<{ k: 'water' | 'bell' | 'snooze' | 'leaf' | 'camera' | 'calendar' | 'chart' | 'book' | 'key' | 'moon' | 'list' | 'heart'; size?: number; color?: string }> = ({ k, size = 40, color = '#fff' }) => {
+export const Ico: React.FC<{ k: 'water' | 'bell' | 'snooze' | 'leaf' | 'camera' | 'calendar' | 'chart' | 'book' | 'key' | 'moon' | 'list' | 'heart' | 'sparkle'; size?: number; color?: string }> = ({ k, size = 40, color = '#fff' }) => {
   const p = { fill: 'none', stroke: color, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24">
@@ -287,9 +296,20 @@ export const Ico: React.FC<{ k: 'water' | 'bell' | 'snooze' | 'leaf' | 'camera' 
       {k === 'moon' && <path d="M19 14.5 A7.5 7.5 0 1 1 9.5 5 A6 6 0 0 0 19 14.5 Z" {...p} />}
       {k === 'list' && <path d="M8 6.5 H20 M8 12 H20 M8 17.5 H20 M4 6.5 H4.5 M4 12 H4.5 M4 17.5 H4.5" {...p} />}
       {k === 'heart' && <path d="M12 19.5 C5 15 3.5 11.5 3.5 9 A4.2 4.2 0 0 1 12 7.2 A4.2 4.2 0 0 1 20.5 9 C20.5 11.5 19 15 12 19.5 Z" {...p} />}
+      {k === 'sparkle' && (<><path d="M11 3.5 C11.7 8.2 14.3 10.8 19 11.5 C14.3 12.2 11.7 14.8 11 19.5 C10.3 14.8 7.7 12.2 3 11.5 C7.7 10.8 10.3 8.2 11 3.5 Z" {...p} fill={color} stroke="none" /><path d="M18.5 15.5 C18.8 17.4 19.6 18.2 21.5 18.5 C19.6 18.8 18.8 19.6 18.5 21.5 C18.2 19.6 17.4 18.8 15.5 18.5 C17.4 18.2 18.2 17.4 18.5 15.5 Z" {...p} fill={color} stroke="none" /></>)}
     </svg>
   );
 };
+
+/** Logo Google Play (version 2022, tracé officiel ; source : Wikimedia Commons, Google_Play_2022_icon.svg). */
+export const PlayLogo: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={(size * 28.99) / 31.99} height={size} viewBox="0 0 28.99 31.99">
+    <path d="M13.54 15.28.12 29.34a3.66 3.66 0 0 0 5.33 2.16l15.1-8.6Z" fill="#EA4335" />
+    <path d="m27.11 12.89-6.53-3.74-7.35 6.45 7.38 7.28 6.48-3.7a3.54 3.54 0 0 0 1.5-4.79 3.62 3.62 0 0 0-1.5-1.5z" fill="#FBBC04" />
+    <path d="M.12 2.66a3.57 3.57 0 0 0-.12.92v24.84a3.57 3.57 0 0 0 .12.92L14 15.64Z" fill="#4285F4" />
+    <path d="m13.64 16 6.94-6.85L5.5.51A3.73 3.73 0 0 0 3.63 0 3.64 3.64 0 0 0 .12 2.65Z" fill="#34A853" />
+  </svg>
+);
 
 // ───────────────────────── Odomètre ─────────────────────────
 

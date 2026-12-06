@@ -72,17 +72,16 @@ export const SFX: Sfx[] = [
   pin(at('field', FIELD_LAND - 1), F.kick, 0.3, 'compteur claque sur 150', 12),
   // 6. Liste : le téléphone entre par la droite.
   pin(at('list', 7), F.passBy, 0.34, 'téléphone entre', 24),
-  // 7. Journal : le téléphone monte, la photo est « prise », une photo à chaque fois sur la frise.
+  // 7. Journal : le téléphone monte, la photo est « prise », chaque photo s'ajoute à la frise.
   pin(at('journal', 8), F.swish, 0.22, 'téléphone monte', 12),
   pin(at('journal', 44), F.shutter, 0.6, 'déclic : la photo devient la première carte', 10),
   ...[1, 2, 3, 4].map((i) => pin(at('journal', popFrameOf(i) + 2), F.shutter, [0.38, 0.32, 0.36, 0.52][i - 1], `déclic carte ${i + 1}`, 8)),
   pin(at('journal', 120), F.passBy, 0.28, 'travelling de la frise', 24),
-  // 8. Sélecteur : le téléphone monte, chaque ligne s'enclenche, bascule en mode sombre.
+  // 8. Sélecteur : le téléphone monte, chaque ligne s'enclenche.
   pin(S.picker.from + 6, F.whoosh, 0.3, 'téléphone monte', 14),
   ...[0, 1, 2, 3, 4].map((k) =>
     pin(S.picker.from + PICKER_S0 + k * PICKER_STEP + 3, k % 2 ? F.key : F.switchClick, [0.34, 0.26, 0.3, 0.22, 0.26][k], `cran ${k + 2}`, 8),
   ),
-  pin(S.picker.from + PICKER_S0 + 4 * PICKER_STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
   // 9. Outro : montée → tampon du logo → scintillement (riser → impact → sparkle).
   pin(S.outro.from + 4, F.passBy, 0.3, 'les éléments volent vers le centre', 24),
   pin(S.outro.from + Math.round(2 * BEAT), F.riser, 0.32, 'montée vers le tampon', 72),

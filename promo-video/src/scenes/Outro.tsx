@@ -5,7 +5,7 @@ import { AbsoluteFill } from 'remotion';
 import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, hash01, mix, ramp, softShadow, springAt } from '../lib/motion';
-import { AppIcon, Ico, Notif, Odometer, Paper } from '../components/kit';
+import { AppIcon, Ico, Notif, Odometer, Paper, PlayLogo } from '../components/kit';
 import { Plant, type Species } from '../components/Plant';
 import { GrowthScene } from '../GrowthPhoto';
 import { BEAT, SHOTS } from '../timeline';
@@ -83,7 +83,7 @@ export const Outro: React.FC = () => {
             );
           })}
           {/* logo + mot-symbole */}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 820, textAlign: 'center', transform: `scale(${stampPunch})` }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 790, textAlign: 'center', transform: `scale(${stampPunch})` }}>
             <div style={{ display: 'inline-block', transform: `scale(${mix(1.8, 1, iconS)})`, opacity: clamp(iconS * 3, 0, 1), filter: 'drop-shadow(0 30px 46px rgba(20,40,36,0.32))' }}>
               <AppIcon size={200} draw={ramp(f, STAMP, 14, EASE.swift)} leaf={ramp(f, STAMP + 6, 14, EASE.land)} />
             </div>
@@ -94,17 +94,20 @@ export const Outro: React.FC = () => {
               })}
             </div>
             <div style={{ margin: '26px auto 0', width: 560 * rule, height: 4, borderRadius: 2, background: C.accent }} />
-            <div style={{ marginTop: 22, fontFamily: FONT.sans, fontWeight: 500, fontSize: 42, color: C.onSurfaceVariant, opacity: tagIn, transform: `translateY(${(1 - tagIn) * 16}px)` }}>
-              Plantes illimitées · Gratuit · Sans compte
+            {/* slogan : répond à l'accroche « Ta plante a soif » */}
+            <div style={{ marginTop: 24, fontFamily: FONT.serif, fontWeight: 600, fontSize: 58, lineHeight: 1.1, letterSpacing: '-0.02em', color: C.onSurface, opacity: tagIn, transform: `translateY(${(1 - tagIn) * 16}px)` }}>
+              Tes plantes n’auront
+              <br />
+              plus jamais <span style={{ fontFamily: FONT.serifItalic, color: C.accent }}>soif.</span>
             </div>
           </div>
           {/* appel à l'action */}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 1350, display: 'flex', justifyContent: 'center', opacity: clamp(cta * 2, 0, 1), transform: `translateY(${(1 - cta) * 40}px) scale(${mix(0.9, 1, cta)})` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '20px 40px 20px 22px', borderRadius: 999, background: C.primary, color: '#fff', fontFamily: FONT.sans, fontWeight: 600, fontSize: 48, letterSpacing: '-0.015em', whiteSpace: 'nowrap', boxShadow: softShadow(22, { color: '#0b2421', strength: 1.2 }) }}>
-              <span style={{ width: 64, height: 64, borderRadius: 32, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width={34} height={34} viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" stroke={C.primary} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 1372, display: 'flex', justifyContent: 'center', opacity: clamp(cta * 2, 0, 1), transform: `translateY(${(1 - cta) * 40}px) scale(${mix(0.9, 1, cta)})` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '18px 50px 18px 18px', borderRadius: 999, background: C.primary, color: '#fff', fontFamily: FONT.sans, fontWeight: 600, fontSize: 54, letterSpacing: '-0.015em', whiteSpace: 'nowrap', boxShadow: softShadow(22, { color: '#0b2421', strength: 1.2 }) }}>
+              <span style={{ width: 72, height: 72, borderRadius: 36, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', paddingLeft: 4, boxSizing: 'border-box' }}>
+                <PlayLogo size={38} />
               </span>
-              Télécharge l’app · lien en bio
+              Télécharge l’app
             </div>
           </div>
           {/* pollen qui monte */}

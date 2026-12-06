@@ -35,8 +35,8 @@ export const C = {
   soil: '#5F311B',
   // Icône de l'app.
   iconBg: '#22231E',
-  iconRing: '#93D2CC',
-  iconLeaf: '#F2F0ED',
+  iconRing: '#90CCC4', // relevé sur assets/images/icon.png
+  iconLeaf: '#F7F8F2',
   // Sombre.
   darkBg: '#131412',
   darkSurface: '#1F201E',

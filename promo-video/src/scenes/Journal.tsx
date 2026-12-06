@@ -181,10 +181,10 @@ export const Journal: React.FC = () => {
       )}
 
       {/* voile papier derrière la légende pendant le zoom, pour la lisibilité */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 560, background: `linear-gradient(180deg, ${C.background} 0%, ${C.background} 86%, rgba(251,249,245,0) 100%)`, opacity: ramp(f, ZOOM_A - 4, 12, EASE.out) * (1 - ramp(f, T0, 10, EASE.linear)) }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 640, background: `linear-gradient(180deg, ${C.background} 0%, ${C.background} 88%, rgba(251,249,245,0) 100%)`, opacity: ramp(f, ZOOM_A - 4, 12, EASE.out) * (1 - ramp(f, T0, 10, EASE.linear)) }} />
       <div style={{ position: 'absolute', left: 60, right: 60, top: 260 }}>
         {f < 132 ? (
-          <WordsIn words={['Une', 'photo', '\n', 'à', 'chaque', 'fois.']} start={0} each={4} size={108} lineHeight={1.02} exitAt={124} />
+          <WordsIn words={['Suis', 'l’évolution', '\n', 'de', 'tes', 'plantes', '\n', { t: 'en', italic: true, color: C.primary }, { t: 'photos.', italic: true, color: C.primary }]} start={0} each={3} size={94} lineHeight={1.04} exitAt={124} />
         ) : (
           <WordsIn words={['Regarde-la', '\n', { t: 'grandir.', italic: true, color: C.accent }]} start={132} each={6} size={124} lineHeight={1.0} exitAt={DUR - 7} />
         )}

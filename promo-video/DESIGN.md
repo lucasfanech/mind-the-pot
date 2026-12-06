@@ -20,7 +20,7 @@ le brief de l'utilisateur fixe les contraintes, l'agent décide du reste et le c
 | Besoin | Décision |
 |---|---|
 | Reprendre la DA | Polices de l'app (Fraunces 600 / Commissioner / Red Hat Mono), palette `colors.ts` (sarcelle `#004642`, parchemin `#FBF9F5`, corail `#C75B4B`, états), plantes plates et pot terre cuite de `PlantAvatar` / onboarding, icône (anneau + feuille) |
-| Chaque fonctionnalité | Notification du matin + Aujourd'hui, Vérifie la terre (rythme adaptatif), Mes plantes (pièces, recherche), fiche plante + journal photo, 7 soins, calendrier, suivi, catalogue 55 fiches, guides, plant-sitter, mode sombre, gratuit / sans compte |
+| Chaque fonctionnalité | Notification du matin + Aujourd'hui, Vérifie la terre (rythme adaptatif), Mes plantes (pièces, recherche), fiche plante + journal photo, 7 soins, calendrier, suivi de santé, catalogue 55 fiches, guides, plant-sitter, détection du type de plante (le nom tapé est reconnu dans le catalogue et sa fiche de soin s'applique) |
 | X plantes | 3 temps forts : phrase à emplacement « N'oublie plus [ta Monstera / ton Pilea / …] → aucune plante. », champ de 150 plantes qui poussent en vague avec compteur 1 → 150, liste réelle de 42 plantes en 7 pièces |
 | Journal photo | La vraie fiche plante (photos injectées) zoome dans une photo, qui devient la première d'une frise temporelle : la même Monstera grandit de mars à aujourd'hui |
 | Motion design de plantes | Bibliothèque `Plant.tsx` : 7 espèces paramétriques (pousse, déploiement des feuilles avec dépassement, ondulation, flétrissement) |
@@ -87,9 +87,9 @@ bibliothèque de plantes (`out/qa/plantlab*.png`) et des captures réelles avant
 | 5 | 29–36 | 421–523 | X plantes (noms) | Phrase fixe, pilules qui accélèrent (1,25 → 0,5 temps), poussée lente sur la chute | « N'oublie plus [ta Monstera…] » → « aucune plante. » |
 | 6 | 36–44 | 523–639 | X plantes (150) | Vague de 150 plantes qui part dès la 1re image, odomètre 1 → 150 qui claque sur le temps 5 du plan | « 150 plantes » / « Chacune à *son rythme.* » |
 | 7 | 44–49 | 639–711 | Mes plantes (×1,21) | Téléphone incliné, liste réelle de 42 plantes qui défile et freine | « 42 plantes, *rangées par pièce.* » |
-| 8 | 49–62 | 711–900 | Journal photo (×1,23) | Vraie fiche → zoom dans la photo de mars → raccord exact sur la 1re carte de la frise → mars à aujourd'hui, freinage + poussée | « Une photo à chaque fois. » / « Regarde-la *grandir.* » |
-| 9 | 62–74 | 900–1074 | Tout le reste | Sélecteur vertical aimanté, un arrêt tous les 1,75 temps, écran du téléphone synchronisé, bascule en mode sombre | Chaque soin son rythme, calendrier, suivi, 55 fiches & 12 guides, plant-sitter, mode sombre |
-| 10 | 74–84 | 1074–1219 | Fin | Les éléments de chaque plan volent autour du logo, tampon sur le temps 76, appel à l'action à 3,1 s de la fin | « Mind the Pot » / « Plantes illimitées · Gratuit · Sans compte » / « Télécharge l'app · lien en bio » |
+| 8 | 49–62 | 711–900 | Journal photo (×1,23) | Vraie fiche → zoom dans la photo de mars → raccord exact sur la 1re carte de la frise → mars à aujourd'hui, freinage + poussée | « Suis l'évolution de tes plantes *en photos.* » / « Regarde-la *grandir.* » |
+| 9 | 62–74 | 900–1074 | Tout le reste | Sélecteur vertical aimanté, un arrêt tous les 1,75 temps, écran du téléphone synchronisé, la détection tient le plus longtemps | Chaque soin son rythme, calendrier, suivi de santé, 55 fiches & 12 guides, plant-sitter, détection du type de plante (écran Nouvelle plante, « Fic » → Ficus Lyrata, Caoutchouc) |
+| 10 | 74–84 | 1074–1219 | Fin | Les éléments de chaque plan volent autour du logo, tampon sur le temps 76, appel à l'action à 3,1 s de la fin | « Mind the Pot » / « Tes plantes n'auront plus jamais *soif.* » (rappel de l'accroche) / logo Google Play + « Télécharge l'app » |
 
 (×n) : plan animé sur sa durée de conception puis joué n fois plus vite (`src/lib/time.tsx`, `designDur` /
 `speedOf` / `at` dans `timeline.ts`). Les bruitages de ces plans sont épinglés en images de conception et convertis par `at()`.
@@ -149,6 +149,9 @@ node scripts/stills.mjs qa 120 600 1500   # images de contrôle dans out/qa/
   bas de page sans contenu). Chaque capture est cadrée ou défilée sur du contenu ; le calendrier est montré en vue
   semaine (semaine suivante, foyer de 42 plantes) parce que la vue mois laisse un tiers d'écran vide. `public/photos/` : les photos du journal sont des rendus de la Monstera dessinée
   (`GrowthPhoto`), pour que la plante de l'app et celle de la vidéo soient la même.
+- Logo : `AppIcon` reprend la géométrie mesurée sur `assets/images/icon.png` (coins, anneau, ouverture) et la feuille
+  découpée de l'icône réelle (`public/brand/leaf.png`) ; seul le tracé de l'anneau et la pousse de la feuille sont animés.
+  Logo Google Play : tracé officiel 2022 (Wikimedia Commons, `Google_Play_2022_icon.svg`), utilisé pour renvoyer vers la fiche Play Store.
 - Le projet est isolé de l'app : exclu du `tsconfig.json`, d'ESLint et de Metro à la racine.
 
 ## 6. Licences
