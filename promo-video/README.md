@@ -18,5 +18,7 @@ npm run render:nobgm    # out/mind-the-pot-reel-sans-musique.mp4
 - `src/sfx.ts` : table des bruitages.
 - `public/screens/` : captures réelles de l'app (données fictives).
 
+Version anglaise : [`promo-video-en/`](../promo-video-en).
+
 Ce dossier est indépendant de l'app Expo : il a ses propres dépendances et il est exclu du
 `tsconfig.json`, d'ESLint et de Metro à la racine.

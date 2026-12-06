@@ -6,7 +6,7 @@ module.exports = defineConfig([
   expoConfig,
   {
     // "._*" : fichiers AppleDouble créés par macOS sur les disques exFAT.
-    // promo-video/ : projet Remotion autonome (vidéo promo), hors de l'app.
-    ignores: ['dist/*', 'android/*', '**/._*', 'promo-video/*'],
+    // promo-video/ et promo-video-en/ : projets Remotion autonomes (vidéo promo FR et EN), hors de l'app.
+    ignores: ['dist/*', 'android/*', '**/._*', 'promo-video/*', 'promo-video-en/*'],
   },
 ]);

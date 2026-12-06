@@ -1,0 +1,22 @@
+{
+  "name": "mind-the-pot-promo-en",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vidéo produit verticale (TikTok / Reels) de Mind the Pot, version anglaise, faite avec Remotion et le skill video-shotcraft.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts MindThePotReel out/mind-the-pot-reel-en.mp4",
+    "render:nobgm": "remotion render src/index.ts MindThePotReel out/mind-the-pot-reel-en-no-music.mp4 --props=props-nobgm.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "6.0.3"
+  }
+}
