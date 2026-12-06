@@ -1,8 +1,7 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { continueRender, delayRender, staticFile } from 'remotion';
-import { fontFaces } from './theme';
 
-// Charge les polices de l'app avant le premier rendu (sinon la première frame retombe sur une police système).
+// Charge les polices de l'app avant la première image (sinon elle retombe sur une police système).
 const FILES: [string, string, string, string][] = [
   ['Fraunces', 'Fraunces_600SemiBold.ttf', '600', 'normal'],
   ['FrauncesItalic', 'Fraunces_600SemiBold_Italic.ttf', '600', 'normal'],
@@ -13,22 +12,25 @@ const FILES: [string, string, string, string][] = [
   ['RedHatMono', 'RedHatMono_500Medium.ttf', '500', 'normal'],
 ];
 
-let started = false;
-export const ensureFonts = () => {
-  if (started || typeof document === 'undefined') return;
-  started = true;
-  const handle = delayRender('Chargement des polices');
-  Promise.all(
-    FILES.map(([family, file, weight, style]) => {
-      const face = new FontFace(family, `url(${staticFile(`fonts/${file}`)})`, { weight, style });
-      return face.load().then((f) => document.fonts.add(f));
-    }),
-  )
-    .then(() => continueRender(handle))
-    .catch((e) => {
-      console.error(e);
-      continueRender(handle);
-    });
-};
+let ready: Promise<void> | null = null;
+const loadFonts = () =>
+  (ready ??= Promise.all(
+    FILES.map(([family, file, weight, style]) =>
+      new FontFace(family, `url(${staticFile(`fonts/${file}`)})`, { weight, style }).load().then((f) => {
+        document.fonts.add(f);
+      }),
+    ),
+  ).then(() => undefined));
 
-export const FontStyle: React.FC = () => <style>{fontFaces}</style>;
+/**
+ * À appeler dans chaque composition. Le delayRender() est pris pendant le rendu du composant, pas au chargement
+ * du module : pris trop tôt, le moteur de rendu réinitialise sa liste de verrous et le délai n'est jamais annulé.
+ */
+export const useFonts = () => {
+  const [handle] = useState(() => delayRender('Chargement des polices'));
+  useEffect(() => {
+    loadFonts()
+      .catch((e) => console.error(e))
+      .finally(() => continueRender(handle));
+  }, [handle]);
+};

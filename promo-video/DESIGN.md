@@ -124,7 +124,9 @@ node scripts/stills.mjs qa 120 600 1500   # images de contrôle dans out/qa/
 - Format 1080 × 1920, 30 i/s, 1 539 frames (51,3 s). Les textes restent entre y = 250 et y = 1500 (zones sûres
   TikTok / Reels), marges latérales ≥ 60 px.
 - `public/screens/` : vraies captures de l'app (rendu web d'une copie locale, données fictives : 42 plantes,
-  journal photo injecté). `public/photos/` : les photos du journal sont des rendus de la Monstera dessinée
+  journal photo injecté). Règle : aucune zone vide de l'app n'apparaît à l'écran (emplacements de bannières pub,
+  bas de page sans contenu). Chaque capture est cadrée ou défilée sur du contenu ; le calendrier est montré en vue
+  semaine (semaine suivante, foyer de 42 plantes) parce que la vue mois laisse un tiers d'écran vide. `public/photos/` : les photos du journal sont des rendus de la Monstera dessinée
   (`GrowthPhoto`), pour que la plante de l'app et celle de la vidéo soient la même.
 - Le projet est isolé de l'app : exclu du `tsconfig.json`, d'ESLint et de Metro à la racine.
 

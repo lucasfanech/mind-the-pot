@@ -13,6 +13,7 @@ import { Journal } from './scenes/Journal';
 import { Picker } from './scenes/Picker';
 import { Outro } from './scenes/Outro';
 import { C } from './theme';
+import { useFonts } from './Fonts';
 
 export type MainProps = { bgm: boolean };
 
@@ -28,7 +29,9 @@ const SCENES: [keyof typeof SHOTS, React.FC][] = [
   ['outro', Outro],
 ];
 
-export const Main: React.FC<MainProps> = ({ bgm }) => (
+export const Main: React.FC<MainProps> = ({ bgm }) => {
+  useFonts();
+  return (
   <AbsoluteFill style={{ background: C.background }}>
     {SCENES.map(([name, Comp]) => (
       <Sequence key={name} from={SHOTS[name].from} durationInFrames={SHOTS[name].dur} name={name}>
@@ -48,4 +51,5 @@ export const Main: React.FC<MainProps> = ({ bgm }) => (
       </Sequence>
     ))}
   </AbsoluteFill>
-);
+  );
+};

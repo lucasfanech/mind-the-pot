@@ -2,10 +2,12 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Plant, type Species } from './components/Plant';
 import { C, FONT } from './theme';
+import { useFonts } from './Fonts';
 
 const ALL: Species[] = ['monstera', 'snake', 'pilea', 'fern', 'cactus', 'pothos', 'calathea'];
 
 export const PlantLab: React.FC = () => {
+  useFonts();
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.background }}>
