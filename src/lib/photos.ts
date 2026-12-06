@@ -2,6 +2,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 
+import { tr } from '../i18n/index.ts';
+
 const OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
   allowsEditing: true,
@@ -27,7 +29,8 @@ async function launch(source: 'camera' | 'library'): Promise<string | null> {
   if (source === 'camera') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Appareil photo indisponible', "Autorise l'accès à l'appareil photo dans les réglages Android.");
+      const t = tr().plants.photo;
+      Alert.alert(t.cameraDeniedTitle, t.cameraDeniedBody);
       return null;
     }
   }
@@ -36,13 +39,14 @@ async function launch(source: 'camera' | 'library'): Promise<string | null> {
   return persist(res.assets[0].uri);
 }
 
-/** Propose appareil photo ou galerie, renvoie l'URI persistée (ou null si annulé). */
-export function pickPhoto(title = 'Ajouter une photo'): Promise<string | null> {
+/** Propose appareil photo ou galerie, renvoie l'URI persistée (ou null si annulé). Titre par défaut : « Ajouter une photo ». */
+export function pickPhoto(title?: string): Promise<string | null> {
+  const t = tr();
   return new Promise((resolve) => {
-    Alert.alert(title, undefined, [
-      { text: 'Annuler', style: 'cancel', onPress: () => resolve(null) },
-      { text: 'Galerie', onPress: () => launch('library').then(resolve, () => resolve(null)) },
-      { text: 'Appareil photo', onPress: () => launch('camera').then(resolve, () => resolve(null)) },
+    Alert.alert(title ?? t.plants.photo.add, undefined, [
+      { text: t.common.cancel, style: 'cancel', onPress: () => resolve(null) },
+      { text: t.plants.photo.library, onPress: () => launch('library').then(resolve, () => resolve(null)) },
+      { text: t.plants.photo.camera, onPress: () => launch('camera').then(resolve, () => resolve(null)) },
     ], { cancelable: true, onDismiss: () => resolve(null) });
   });
 }

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { formatTime } from '@/lib/dates';
 import { useStore } from '@/store/store';
 import { useAppTheme } from '@/theme/theme';
@@ -18,10 +19,10 @@ export function Celebration() {
     <View style={{ borderRadius: radius.xxl, backgroundColor: c.statusDoneContainer, padding: spacing.lg, alignItems: 'center', gap: spacing.sm }}>
       <Icon name="spa" size={36} color={c.onStatusDoneContainer} filled />
       <Txt variant="headlineMd" tint={c.onStatusDoneContainer} center>
-        Tout le monde a bu à sa soif
+        {tr().common.allDone.title}
       </Txt>
       <Txt variant="bodyMd" tint={c.onStatusDoneContainer} center>
-        Plus rien à vérifier aujourd&apos;hui. Profite de ta journée, on se retrouve demain à {formatTime(notifHour, notifMinute)}.
+        {tr().common.allDone.body(formatTime(notifHour, notifMinute))}
       </Txt>
     </View>
   );
@@ -34,14 +35,14 @@ export function EmptyPlants() {
     <Card variant="low" radiusSize="xxl" style={{ alignItems: 'center', borderWidth: 1, borderColor: c.outlineVariant }} gap={spacing.sm}>
       <Icon name="potted_plant" size={32} color={c.primary} />
       <Txt variant="titleLg" center>
-        Ton rebord de fenêtre est prêt
+        {tr().common.emptyPlants.title}
       </Txt>
       <Txt variant="bodyMd" color="onSurfaceVariant" center>
-        Ajoute ta première plante en 15 secondes pour démarrer un rythme sur mesure.
+        {tr().common.emptyPlants.body}
       </Txt>
       <View style={{ gap: spacing.sm, marginTop: spacing.xs, alignSelf: 'stretch' }}>
-        <Button label="Ajouter une plante" size="md" onPress={() => router.push('/plante/edit')} />
-        <Button label="Explorer avec des exemples" size="md" variant="ghost" onPress={loadSamples} />
+        <Button label={tr().common.emptyPlants.add} size="md" onPress={() => router.push('/plante/edit')} />
+        <Button label={tr().common.emptyPlants.samples} size="md" variant="ghost" onPress={loadSamples} />
       </View>
     </Card>
   );

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tr } from '@/i18n';
 import { alpha } from '@/theme/colors';
 import { useAppTheme, useToggleTheme } from '@/theme/theme';
 import { radius, spacing, typography } from '@/theme/typography';
@@ -101,7 +102,7 @@ export function ThemeToggle({ size = 40 }: { size?: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Basculer mode clair/sombre"
+      accessibilityLabel={tr().common.themeToggle}
       onPress={toggle}
       hitSlop={4}
       style={({ pressed }) => ({
@@ -364,11 +365,11 @@ export function Stepper({ value, onChange, min = 1, max = 999, step = 1, format 
   const { c } = useAppTheme();
   return (
     <View style={styles.stepper}>
-      <RoundButton icon="remove" label={`Diminuer ${label}`} size={36} iconSize={18} disabled={value <= min} onPress={() => onChange(Math.max(min, value - step))} />
-      <Txt variant="monoMd" tint={c.primary} style={{ minWidth: 88, textAlign: 'center' }} accessibilityLabel={`${label} : ${format(value)}`}>
+      <RoundButton icon="remove" label={tr().common.decrease(label)} size={36} iconSize={18} disabled={value <= min} onPress={() => onChange(Math.max(min, value - step))} />
+      <Txt variant="monoMd" tint={c.primary} style={{ minWidth: 88, textAlign: 'center' }} accessibilityLabel={tr().common.labelValue(label, format(value))}>
         {format(value)}
       </Txt>
-      <RoundButton icon="add" label={`Augmenter ${label}`} size={36} iconSize={18} disabled={value >= max} onPress={() => onChange(Math.min(max, value + step))} />
+      <RoundButton icon="add" label={tr().common.increase(label)} size={36} iconSize={18} disabled={value >= max} onPress={() => onChange(Math.min(max, value + step))} />
     </View>
   );
 }
@@ -391,7 +392,7 @@ export function PillToggle({ value, onChange, label }: { value: boolean; onChang
         borderColor: c.outlineVariant,
       }}>
       <Txt variant="labelSm" tint={value ? c.onPrimary : c.onSurfaceVariant}>
-        {value ? 'Actif' : 'Inactif'}
+        {value ? tr().common.on : tr().common.off}
       </Txt>
     </Pressable>
   );

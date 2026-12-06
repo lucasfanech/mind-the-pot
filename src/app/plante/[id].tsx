@@ -11,7 +11,8 @@ import { PlantAvatar } from '@/components/PlantAvatar';
 import { SeasonStrip, SpeciesFacts } from '@/components/SpeciesInfo';
 import { Txt } from '@/components/Txt';
 import { Badge, Button, Card, ListGroup, RoundButton, Screen, Section, SectionHeader, Tag, ThemeToggle, TopBar, type Tone } from '@/components/ui';
-import { CARE_META, CARE_TYPES, defaultSnoozeDays, effectiveInterval, isOutOfSeason, isPaused, logTime, nextDueOf } from '@/lib/care';
+import { tr } from '@/i18n';
+import { CARE_META, CARE_TYPES, defaultSnoozeDays, effectiveInterval, isOutOfSeason, isPaused, logTime, nextDueOf, referenceMonthOf } from '@/lib/care';
 import { diffDays, formatDue, formatInterval, formatMonthShortYear, formatShort, fromKey, monthOf } from '@/lib/dates';
 import { guidesFor } from '@/lib/guides';
 import { monthName, speciesForPlant } from '@/lib/species';
@@ -22,21 +23,25 @@ import { useToday } from '@/store/ui';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
 
-const SEASONS = ['Hiver', 'Hiver', 'Printemps', 'Printemps', 'Printemps', 'Été', 'Été', 'Été', 'Automne', 'Automne', 'Automne', 'Hiver'];
+/** Saison de chaque mois (janvier d'abord, calendrier nord), pour les échéances lointaines. */
+const SEASON_OF_MONTH = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'] as const;
 
 function taskStatus(task: CareTask, today: string, seasonal: boolean): string {
-  if (isOutOfSeason(task, today) && task.months) return `Hors saison · dès ${monthName(task.months[0])}`;
-  if (isPaused(task, today, seasonal)) return 'Pause hivernale';
+  const t = tr();
+  const st = t.plants.detail.status;
+  if (isOutOfSeason(task, today) && task.months) return st.outOfSeason(monthName(task.months[0]));
+  if (isPaused(task, today, seasonal)) return st.winterPause;
   const n = diffDays(today, task.nextDue);
-  if (task.type === 'water' && n <= 0) return n === 0 ? "Vérifier aujourd'hui" : `À vérifier · ${-n} j de retard`;
-  if (n === 0) return "Aujourd'hui";
-  if (n < 0) return `En retard de ${-n} j`;
+  if (task.type === 'water' && n <= 0) return n === 0 ? st.checkToday : st.checkLate(t.dates.days(-n));
+  if (n === 0) return t.dates.today;
+  if (n < 0) return st.lateBy(t.dates.days(-n));
   if (n > 60) {
     const d = fromKey(task.nextDue);
-    return `${SEASONS[d.getMonth()]} ${d.getFullYear()}`;
+    // Dans l'hémisphère sud, une échéance de juillet tombe en hiver.
+    return st.seasonYear(st.seasons[SEASON_OF_MONTH[referenceMonthOf(task.nextDue) - 1]], d.getFullYear());
   }
-  if (n === 1) return 'Demain';
-  return `Dans ${n} jours`;
+  if (n === 1) return t.dates.tomorrow;
+  return st.inDays(n);
 }
 
 export default function PlantDetailScreen() {
@@ -52,6 +57,8 @@ export default function PlantDetailScreen() {
   const insets = useSafeAreaInsets();
   const { markDone, postpone } = useCareActions();
   const [showAll, setShowAll] = useState(false);
+  const t = tr();
+  const td = t.plants.detail;
 
   const logs = useMemo(
     () => allLogs.filter((l) => l.plantId === id).sort((a, b) => (a.date === b.date ? (a.at < b.at ? 1 : -1) : a.date < b.date ? 1 : -1)),
@@ -61,27 +68,27 @@ export default function PlantDetailScreen() {
   if (!plant) {
     return (
       <Screen>
-        <TopBar left={<RoundButton icon="arrow_back" label="Retour" onPress={() => router.back()} />} />
+        <TopBar left={<RoundButton icon="arrow_back" label={t.common.back} onPress={() => router.back()} />} />
         <Txt variant="bodyLg" color="onSurfaceVariant">
-          Cette plante n&apos;existe plus.
+          {td.notFound}
         </Txt>
       </Screen>
     );
   }
 
-  const tasks = CARE_TYPES.map((t) => plant.tasks.find((x) => x.type === t && x.enabled)).filter((t): t is CareTask => !!t);
+  const tasks = CARE_TYPES.map((type) => plant.tasks.find((x) => x.type === type && x.enabled)).filter((x): x is CareTask => !!x);
   const species = speciesForPlant(plant);
   const guides = guidesFor(
-    tasks.map((t) => t.type),
+    tasks.map((x) => x.type),
     species?.category,
   );
-  const water = tasks.find((t) => t.type === 'water');
+  const water = tasks.find((x) => x.type === 'water');
   const next = nextDueOf(plant, today, seasonal);
   const badge: { tone: Tone; label: string; icon: string } | null = next
     ? diffDays(today, next.nextDue) < 0
       ? { tone: 'overdue', label: formatDue(next.nextDue, today), icon: CARE_META[next.type].icon }
       : next.snoozeCount > 0
-        ? { tone: 'postponed', label: `Reporté · ${formatDue(next.nextDue, today)}`, icon: 'snooze' }
+        ? { tone: 'postponed', label: td.postponed(formatDue(next.nextDue, today)), icon: 'snooze' }
         : { tone: 'todo', label: formatDue(next.nextDue, today), icon: CARE_META[next.type].icon }
     : null;
 
@@ -91,22 +98,22 @@ export default function PlantDetailScreen() {
       return;
     }
     const days = defaultSnoozeDays(task, today, seasonal);
-    Alert.alert(CARE_META[task.type].label, `Prochain rappel : ${formatDue(task.nextDue, today).toLowerCase()}.`, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: `Reporter de ${days} j`, onPress: () => postpone(plant.id, task.type, days) },
-      { text: 'Fait', onPress: () => markDone(plant.id, task.type) },
+    Alert.alert(CARE_META[task.type].label, td.nextReminder(formatDue(task.nextDue, today)), [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: td.postponeBy(t.dates.days(days)), onPress: () => postpone(plant.id, task.type, days) },
+      { text: td.done, onPress: () => markDone(plant.id, task.type) },
     ]);
   };
 
   const onAddPhoto = async () => {
-    const uri = await pickPhoto('Photo de croissance');
+    const uri = await pickPhoto(td.growthPhoto);
     if (uri) addPhoto(plant.id, uri);
   };
 
   const onLog = (log: CareLog) => {
-    Alert.alert('Supprimer cette entrée ?', 'Pratique si tu as enregistré un soin par erreur. Le rythme est recalculé.', [
-      { text: 'Garder', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => deleteLog(log.id) },
+    Alert.alert(td.deleteLogTitle, td.deleteLogBody, [
+      { text: t.plants.keep, style: 'cancel' },
+      { text: t.common.delete, style: 'destructive', onPress: () => deleteLog(log.id) },
     ]);
   };
 
@@ -117,22 +124,22 @@ export default function PlantDetailScreen() {
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <Screen gap={spacing.lg} bottomSpace={water ? 96 : spacing.xl}>
         <TopBar
-          left={<RoundButton icon="arrow_back" label="Retour à Mes plantes" onPress={() => router.back()} />}
+          left={<RoundButton icon="arrow_back" label={td.backToPlants} onPress={() => router.back()} />}
           right={
             <>
               <ThemeToggle />
-              <RoundButton icon="edit" label="Modifier la plante" onPress={() => router.push({ pathname: '/plante/edit', params: { id: plant.id } })} />
+              <RoundButton icon="edit" label={t.plants.editPlant} onPress={() => router.push({ pathname: '/plante/edit', params: { id: plant.id } })} />
             </>
           }
         />
 
         <View style={{ gap: spacing.md }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={plant.photoUri ? 'Photo de la plante' : 'Ajouter une photo'} onPress={plant.photoUri ? undefined : onAddPhoto}>
+          <Pressable accessibilityRole="button" accessibilityLabel={plant.photoUri ? td.plantPhoto : t.plants.photo.add} onPress={plant.photoUri ? undefined : onAddPhoto}>
             <PlantAvatar seed={plant.id} uri={plant.photoUri} width="100%" height={224} rounded={radius.xxl} />
             {!plant.photoUri ? (
               <View style={{ position: 'absolute', right: spacing.md, bottom: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: c.surfaceContainerLowest, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}>
                 <Icon name="add_a_photo" size={16} color={c.onSurface} />
-                <Txt variant="labelMd">Ajouter une photo</Txt>
+                <Txt variant="labelMd">{t.plants.photo.add}</Txt>
               </View>
             ) : null}
           </Pressable>
@@ -147,19 +154,19 @@ export default function PlantDetailScreen() {
           </View>
           {plant.tags.length > 0 ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-              {plant.tags.map((t) => (
-                <Tag key={t} label={t} />
+              {plant.tags.map((tag) => (
+                <Tag key={tag} label={tag} />
               ))}
             </View>
           ) : null}
         </View>
 
         <Section>
-          <SectionHeader title="Rappels de soins" />
+          <SectionHeader title={td.remindersTitle} />
           {tasks.length === 0 ? (
             <Card variant="low">
               <Txt variant="bodyMd" color="onSurfaceVariant">
-                Aucun rappel actif. Touche le crayon pour choisir les soins à suivre.
+                {td.noReminders}
               </Txt>
             </Card>
           ) : (
@@ -186,7 +193,7 @@ export default function PlantDetailScreen() {
           )}
           {water && water.interval !== water.baseInterval ? (
             <Txt variant="labelMd" color="onSurfaceVariant">
-              Rythme d&apos;arrosage appris : {formatInterval(water.interval)} (départ {formatInterval(water.baseInterval)}).
+              {td.learnedRhythm(formatInterval(water.interval), formatInterval(water.baseInterval))}
             </Txt>
           ) : null}
         </Section>
@@ -194,11 +201,11 @@ export default function PlantDetailScreen() {
         {species ? (
           <Section>
             <SectionHeader
-              title="Fiche de soin"
+              title={td.careSheet}
               right={
                 <Pressable accessibilityRole="link" hitSlop={10} onPress={() => router.push({ pathname: '/catalogue/[id]', params: { id: species.id } })}>
                   <Txt variant="labelMd" color="primary">
-                    Fiche complète
+                    {td.fullSheet}
                   </Txt>
                 </Pressable>
               }
@@ -213,7 +220,7 @@ export default function PlantDetailScreen() {
 
         {plant.notes ? (
           <Card variant="low" padding={spacing.md} gap={spacing.xs}>
-            <Txt variant="titleMd">Notes</Txt>
+            <Txt variant="titleMd">{td.notes}</Txt>
             <Txt variant="bodyMd" color="onSurfaceVariant">
               {plant.notes}
             </Txt>
@@ -222,18 +229,18 @@ export default function PlantDetailScreen() {
 
         <Section>
           <SectionHeader
-            title="Journal photo"
+            title={td.photoJournal}
             right={
               <Pressable accessibilityRole="button" hitSlop={10} onPress={onAddPhoto}>
                 <Txt variant="labelMd" color="primary">
-                  + Ajouter
+                  {td.addMore}
                 </Txt>
               </Pressable>
             }
           />
           {photos.length === 0 ? (
             <Txt variant="bodyMd" color="onSurfaceVariant">
-              Une photo de temps en temps, et tu verras ta plante grandir sur une frise.
+              {td.photoEmpty}
             </Txt>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
@@ -241,11 +248,11 @@ export default function PlantDetailScreen() {
                 <Pressable
                   key={ph.id}
                   style={{ width: '31.5%', gap: spacing.xs }}
-                  accessibilityLabel={`Photo du ${formatShort(ph.date)}`}
+                  accessibilityLabel={td.photoOf(formatShort(ph.date))}
                   onLongPress={() =>
-                    Alert.alert('Retirer cette photo ?', undefined, [
-                      { text: 'Garder', style: 'cancel' },
-                      { text: 'Retirer', style: 'destructive', onPress: () => removePhoto(plant.id, ph.id) },
+                    Alert.alert(td.removePhotoTitle, undefined, [
+                      { text: t.plants.keep, style: 'cancel' },
+                      { text: td.removePhoto, style: 'destructive', onPress: () => removePhoto(plant.id, ph.id) },
                     ])
                   }>
                   <Image source={{ uri: ph.uri }} style={{ width: '100%', height: 96, borderRadius: radius.lg, opacity: Math.max(0.7, 1 - i * 0.15) }} contentFit="cover" />
@@ -262,18 +269,18 @@ export default function PlantDetailScreen() {
 
         <Section>
           <SectionHeader
-            title="Historique récent"
+            title={td.history}
             right={
               <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/soin-passe', params: { plantId: plant.id } })}>
                 <Txt variant="labelMd" color="primary">
-                  + Soin oublié
+                  {td.forgotten}
                 </Txt>
               </Pressable>
             }
           />
           {logs.length === 0 ? (
             <Txt variant="bodyMd" color="onSurfaceVariant">
-              Aucun soin enregistré pour l&apos;instant.
+              {td.historyEmpty}
             </Txt>
           ) : (
             <ListGroup>
@@ -287,8 +294,10 @@ export default function PlantDetailScreen() {
                     <Icon name={log.kind === 'done' ? CARE_META[log.type].icon : 'snooze'} size={18} color={log.kind === 'done' ? c.statusDone : c.statusPostponed} />
                     <Txt variant="bodyMd" style={{ flex: 1 }} numberOfLines={2}>
                       {log.kind === 'done'
-                        ? `${CARE_META[log.type].doneLabel}${log.backfilled ? ' · saisi après coup' : ''}`
-                        : `Reporté (+${log.snoozeDays ?? 0} j)${log.note ? ` · ${log.note}` : ''}`}
+                        ? log.backfilled
+                          ? td.backfilled(CARE_META[log.type].doneLabel)
+                          : CARE_META[log.type].doneLabel
+                        : `${td.postponedLog(t.dates.days(log.snoozeDays ?? 0))}${log.note ? ` · ${log.note}` : ''}`}
                     </Txt>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
@@ -306,14 +315,14 @@ export default function PlantDetailScreen() {
             </ListGroup>
           )}
           {logs.length > 5 ? (
-            <Button label={showAll ? 'Voir moins' : `Voir tout l'historique (${logs.length})`} variant="ghost" size="sm" onPress={() => setShowAll(!showAll)} />
+            <Button label={showAll ? td.seeLess : td.seeAll(logs.length)} variant="ghost" size="sm" onPress={() => setShowAll(!showAll)} />
           ) : null}
         </Section>
       </Screen>
 
       {water ? (
         <View style={{ position: 'absolute', left: spacing.page, right: spacing.page, bottom: insets.bottom + spacing.lg }}>
-          <Button label="Vérifier la terre maintenant" icon="water_drop" onPress={() => router.push(`/verifier/${plant.id}`)} style={{ elevation: 3 }} />
+          <Button label={td.checkSoilNow} icon="water_drop" onPress={() => router.push(`/verifier/${plant.id}`)} style={{ elevation: 3 }} />
         </View>
       ) : null}
     </View>

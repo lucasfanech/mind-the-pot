@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { SitterChecklist } from '@/components/SitterChecklist';
 import { Txt } from '@/components/Txt';
 import { Button, Card, Chip, RoundButton, Screen, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { addDays, diffDays, formatRange, formatShort, todayKey } from '@/lib/dates';
 import { parsePayload, verifyPin } from '@/lib/sitter';
 import { useAppTheme } from '@/theme/theme';
@@ -22,6 +23,7 @@ export default function SitterScreen() {
   const [error, setError] = useState(false);
   const [checks, setChecks] = useState<Record<string, string>>({});
   const today = todayKey();
+  const t = tr();
 
   const storageKey = payload ? `sitter-checks:${payload.h}` : null;
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function SitterScreen() {
   const [day, setDay] = useState(current);
   const expired = !payload || diffDays(payload.e, today) > 1;
 
-  const back = <RoundButton icon="arrow_back" label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+  const back = <RoundButton icon="arrow_back" label={t.common.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
 
   if (expired) {
     return (
@@ -43,10 +45,10 @@ export default function SitterScreen() {
         <View style={{ borderRadius: radius.xxl, backgroundColor: c.statusOverdueContainer, padding: spacing.lg, alignItems: 'center', gap: spacing.sm }}>
           <Icon name="cloud_off" size={32} color={c.onStatusOverdueContainer} />
           <Txt variant="titleLg" tint={c.onStatusOverdueContainer} center>
-            Lien de garde indisponible
+            {t.sitter.unavailableTitle}
           </Txt>
           <Txt variant="bodyMd" tint={c.onStatusOverdueContainer} center>
-            Ce lien de garde a expiré ou n&apos;est pas complet. Demande un nouveau lien à ton proche.
+            {t.sitter.unavailableBody}
           </Txt>
         </View>
       </Screen>
@@ -61,16 +63,16 @@ export default function SitterScreen() {
     };
     return (
       <Screen>
-        <TopBar left={back} title="Garde de plantes" right={<ThemeToggle />} />
+        <TopBar left={back} title={t.sitter.sitterTitle} right={<ThemeToggle />} />
         <Card radiusSize="xxl" gap={spacing.md}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Icon name="lock" size={20} color={c.primary} />
             <Txt variant="labelLg" color="primary">
-              Chez {payload.o} · {formatRange(payload.s, payload.e)}
+              {t.sitter.lockHeader(payload.o, formatRange(payload.s, payload.e))}
             </Txt>
           </View>
           <Txt variant="bodyMd" color="onSurfaceVariant">
-            Saisis le code PIN reçu à part pour ouvrir la checklist. Pas besoin de compte.
+            {t.sitter.enterPin}
           </Txt>
           <TextInput
             value={pin}
@@ -81,7 +83,7 @@ export default function SitterScreen() {
             keyboardType="number-pad"
             maxLength={4}
             autoFocus
-            accessibilityLabel="Code PIN"
+            accessibilityLabel={t.sitter.pinInputLabel}
             placeholder="••••"
             placeholderTextColor={c.outline}
             onSubmitEditing={submit}
@@ -92,10 +94,10 @@ export default function SitterScreen() {
           />
           {error ? (
             <Txt variant="bodyMd" tint={c.error}>
-              Code PIN incorrect. Vérifie le message de ton proche.
+              {t.sitter.wrongPin}
             </Txt>
           ) : null}
-          <Button label="Ouvrir la checklist" icon="check" disabled={pin.length < 4} onPress={submit} />
+          <Button label={t.sitter.openChecklist} icon="check" disabled={pin.length < 4} onPress={submit} />
         </Card>
       </Screen>
     );
@@ -118,21 +120,21 @@ export default function SitterScreen() {
             {formatRange(payload.s, payload.e)}
           </Txt>
           <Txt variant="labelSm" tint={c.statusDone}>
-            Sans compte
+            {t.sitter.noAccount}
           </Txt>
         </View>
         <Txt variant="displayLg">
-          Chez {payload.o} · Jour {day + 1}
+          {t.sitter.dayTitle(payload.o, day + 1)}
         </Txt>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.xs }}>
         {Array.from({ length }, (_, i) => (
-          <Chip key={i} label={`J${i + 1} · ${formatShort(addDays(payload.s, i))}`} selected={i === day} bordered={false} onPress={() => setDay(i)} />
+          <Chip key={i} label={t.sitter.dayChip(i + 1, formatShort(addDays(payload.s, i)))} selected={i === day} bordered={false} onPress={() => setDay(i)} />
         ))}
       </ScrollView>
       <SitterChecklist plants={payload.p} day={day} checks={checks} onToggle={toggle} />
       <Txt variant="labelMd" color="onSurfaceVariant">
-        En cas de doute, touche la terre : si elle colle encore aux doigts, on attend.
+        {t.sitter.doubtTip}
       </Txt>
     </Screen>
   );

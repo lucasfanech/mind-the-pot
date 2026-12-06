@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/Txt';
 import { Button, Chip, Field, RoundButton, Screen, Section, Stepper, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, CARE_TYPES } from '@/lib/care';
 import { addDays, formatLong, formatTime, todayKey } from '@/lib/dates';
 import type { CareType } from '@/lib/types';
@@ -16,9 +17,10 @@ import { spacing } from '@/theme/typography';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function agoLabel(v: number) {
-  if (v === 0) return "Aujourd'hui";
-  if (v === 1) return 'Hier';
-  return `Il y a ${v} j`;
+  const t = tr().dates;
+  if (v === 0) return t.today;
+  if (v === 1) return t.yesterday;
+  return t.daysAgo(v);
 }
 
 export default function PastCareScreen() {
@@ -29,10 +31,11 @@ export default function PastCareScreen() {
   const showToast = useUi((s) => s.showToast);
   const { c } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const t = tr();
 
   const [plantId, setPlantId] = useState(params.plantId ?? plants[0]?.id);
   const plant = plants.find((p) => p.id === plantId);
-  const enabledTypes = plant ? CARE_TYPES.filter((t) => plant.tasks.some((x) => x.type === t && x.enabled)) : [];
+  const enabledTypes = plant ? CARE_TYPES.filter((ct) => plant.tasks.some((x) => x.type === ct && x.enabled)) : [];
   const types = enabledTypes.length ? enabledTypes : CARE_TYPES;
   const [type, setType] = useState<CareType>('water');
   const [ago, setAgo] = useState(1);
@@ -51,28 +54,27 @@ export default function PastCareScreen() {
   const save = () => {
     if (!plant) return;
     complete(plant.id, effectiveType, { date, note: note.trim() || undefined, backfilled: true, time });
-    const when = `${agoLabel(ago).toLowerCase()}${time ? ` à ${time}` : ''}`;
-    showToast(`${CARE_META[effectiveType].doneLabel} · ${when} · rythme recalculé`, { label: 'Annuler', onPress: undo });
+    showToast(t.check.pastSaved(CARE_META[effectiveType].doneLabel, ago, time), { label: t.common.undo, onPress: undo });
     router.back();
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <Screen gap={spacing.lg} bottomSpace={spacing.lg}>
-        <TopBar left={<RoundButton icon="close" label="Fermer" onPress={() => router.back()} />} title="Soin oublié" right={<ThemeToggle />} />
+        <TopBar left={<RoundButton icon="close" label={t.common.close} onPress={() => router.back()} />} title={t.check.pastTitle} right={<ThemeToggle />} />
         <Txt variant="bodyLg" color="onSurfaceVariant">
-          Tu l&apos;as arrosée hier ? Enregistre-le ici pour garder son rythme juste.
+          {t.check.pastIntro}
         </Txt>
 
         {plants.length === 0 ? (
           <Txt variant="bodyMd" color="onSurfaceVariant">
-            Ajoute d&apos;abord une plante.
+            {t.check.addPlantFirst}
           </Txt>
         ) : (
           <>
             <Section gap={spacing.xs}>
               <Txt variant="labelMd" color="onSurfaceVariant">
-                Plante
+                {t.check.plant}
               </Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                 {plants.map((p) => (
@@ -83,21 +85,21 @@ export default function PastCareScreen() {
 
             <Section gap={spacing.xs}>
               <Txt variant="labelMd" color="onSurfaceVariant">
-                Soin
+                {t.check.care}
               </Txt>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-                {types.map((t) => (
-                  <Chip key={t} label={CARE_META[t].label} icon={CARE_META[t].icon} selected={t === effectiveType} bordered={false} onPress={() => setType(t)} />
+                {types.map((ct) => (
+                  <Chip key={ct} label={CARE_META[ct].label} icon={CARE_META[ct].icon} selected={ct === effectiveType} bordered={false} onPress={() => setType(ct)} />
                 ))}
               </View>
             </Section>
 
             <Section gap={spacing.xs}>
               <Txt variant="labelMd" color="onSurfaceVariant">
-                Quand ?
+                {t.check.when}
               </Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Stepper label="Jours écoulés" value={ago} min={0} max={60} onChange={setAgo} format={agoLabel} />
+                <Stepper label={t.check.daysElapsed} value={ago} min={0} max={60} onChange={setAgo} format={agoLabel} />
                 <Txt variant="labelMd" color="onSurfaceVariant">
                   {formatLong(date)}
                 </Txt>
@@ -106,29 +108,29 @@ export default function PastCareScreen() {
 
             <Section gap={spacing.xs}>
               <Txt variant="labelMd" color="onSurfaceVariant">
-                À quelle heure ? (facultatif)
+                {t.check.whatTime}
               </Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Stepper
-                  label="Heure du soin"
+                  label={t.check.careHour}
                   value={shownHour}
                   min={-1}
                   max={maxHour}
                   onChange={setHour}
-                  format={(v) => (v < 0 ? 'Inconnue' : `${pad(v)} h`)}
+                  format={(v) => (v < 0 ? t.check.unknownHour : t.check.hour(pad(v)))}
                 />
                 {shownHour >= 0 ? (
-                  <Stepper label="Minutes" value={minute} min={0} max={45} step={15} onChange={setMinute} format={(v) => pad(v)} />
+                  <Stepper label={t.check.minutes} value={minute} min={0} max={45} step={15} onChange={setMinute} format={(v) => pad(v)} />
                 ) : null}
               </View>
             </Section>
 
-            <Field label="Note (facultatif)" value={note} onChangeText={setNote} placeholder="Ex. arrosée par la voisine" />
+            <Field label={t.check.note} value={note} onChangeText={setNote} placeholder={t.check.notePlaceholder} />
           </>
         )}
       </Screen>
       <View style={{ paddingHorizontal: spacing.page, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.md }}>
-        <Button label="Enregistrer un soin passé" icon="history" disabled={!plant} onPress={save} />
+        <Button label={t.check.savePast} icon="history" disabled={!plant} onPress={save} />
       </View>
     </View>
   );

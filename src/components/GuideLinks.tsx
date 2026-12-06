@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import type { Guide } from '@/lib/guides';
 import { useStore } from '@/store/store';
 import { useAppTheme } from '@/theme/theme';
@@ -33,7 +34,7 @@ export function GuideRow({ guide }: { guide: Guide }) {
           {guide.title}
         </Txt>
         <Txt variant="labelMd" color="onSurfaceVariant">
-          {guide.steps.length} étapes · {guide.minutes} min
+          {tr().catalogue.guideMeta(guide.steps.length, guide.minutes)}
         </Txt>
       </View>
       {done ? <Icon name="check_circle" size={18} color={c.statusDone} /> : <Icon name="chevron_right" size={20} color={c.onSurfaceVariant} />}
@@ -41,11 +42,11 @@ export function GuideRow({ guide }: { guide: Guide }) {
   );
 }
 
-export function GuideLinks({ guides, title = 'Guides pas à pas' }: { guides: Guide[]; title?: string }) {
+export function GuideLinks({ guides, title }: { guides: Guide[]; title?: string }) {
   if (guides.length === 0) return null;
   return (
     <Section>
-      <SectionHeader title={title} />
+      <SectionHeader title={title ?? tr().catalogue.guidesTitle} />
       <ListGroup>
         {guides.map((g) => (
           <GuideRow key={g.id} guide={g} />

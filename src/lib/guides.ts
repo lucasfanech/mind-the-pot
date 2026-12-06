@@ -1,4 +1,5 @@
 // Guides pas à pas : contenus locaux, consultables hors ligne.
+import { tr } from '../i18n/index.ts';
 import type { SpeciesCategory } from './species.ts';
 import type { CareType } from './types.ts';
 
@@ -22,12 +23,14 @@ export interface Guide {
   steps: GuideStep[];
 }
 
-export const GUIDE_GROUPS: { id: GuideGroup; label: string }[] = [
-  { id: 'bases', label: 'Les bases' },
-  { id: 'entretien', label: 'Entretien' },
-  { id: 'potager', label: 'Potager' },
-  { id: 'sereinement', label: 'Partir sereinement' },
-];
+const group = (id: GuideGroup) => ({
+  id,
+  get label() {
+    return tr().labels.guideGroups[id];
+  },
+});
+
+export const GUIDE_GROUPS: { id: GuideGroup; label: string }[] = [group('bases'), group('entretien'), group('potager'), group('sereinement')];
 
 export const GUIDES: Guide[] = [
   {
@@ -219,6 +222,20 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+/**
+ * Les guides sont écrits en français ; dans une autre langue, titre, résumé et étapes sont relus
+ * dans `tr().guideTexts[id]` à chaque accès (repli : le texte de base).
+ */
+for (const g of GUIDES) {
+  const base = { title: g.title, summary: g.summary, steps: g.steps };
+  const text = () => tr().guideTexts[g.id];
+  Object.defineProperties(g, {
+    title: { get: () => text()?.title ?? base.title, enumerable: true, configurable: true },
+    summary: { get: () => text()?.summary ?? base.summary, enumerable: true, configurable: true },
+    steps: { get: () => text()?.steps ?? base.steps, enumerable: true, configurable: true },
+  });
+}
 
 const BY_ID = new Map(GUIDES.map((g) => [g.id, g]));
 

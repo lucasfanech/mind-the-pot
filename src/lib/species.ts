@@ -1,11 +1,16 @@
 // Catalogue de plantes : fiches de soin et rythmes de départ indicatifs.
 // Le calendrier adaptatif affine ensuite les rythmes à partir de ce que l'utilisateur observe.
+import { liveRecord, tr } from '../i18n/index.ts';
+import { shiftMonth } from './hemisphere.ts';
 import type { CareType } from './types.ts';
 
 export type SpeciesCategory = 'interieur' | 'succulente' | 'balcon' | 'aromatique' | 'potager';
 export type Light = 'soleil' | 'vive' | 'indirecte' | 'mi-ombre';
 export type Humidity = 'faible' | 'moyenne' | 'elevee';
-/** Mois 1–12, bornes incluses ; [11, 2] = de novembre à février. */
+/**
+ * Mois 1–12, bornes incluses ; [11, 2] = de novembre à février.
+ * Calendrier de l'hémisphère nord : décalé de 6 mois à l'affichage et au calcul dans le sud (lib/hemisphere).
+ */
 export type MonthRange = [number, number];
 
 export interface SpeciesPreset {
@@ -31,39 +36,40 @@ export interface SpeciesPreset {
   harvest?: MonthRange;
   /** Fiche construite à partir de la base botanique Trefle (sinon : fiche du catalogue). */
   source?: 'trefle';
+  /** Fiche Trefle : id de la fiche sœur du catalogue dont viennent les rythmes, ou '' (rythmes de la catégorie). */
+  basedOn?: string;
   family?: string;
   imageUrl?: string;
 }
 
+const category = (id: SpeciesCategory, icon: string) => ({
+  icon,
+  get label() {
+    return tr().labels.category[id];
+  },
+});
+
 export const CATEGORY_META: Record<SpeciesCategory, { label: string; icon: string }> = {
-  interieur: { label: 'Intérieur', icon: 'potted_plant' },
-  succulente: { label: 'Succulentes', icon: 'flower' },
-  balcon: { label: 'Balcon', icon: 'wb_sunny' },
-  aromatique: { label: 'Aromatiques', icon: 'leaf' },
-  potager: { label: 'Potager', icon: 'carrot' },
+  interieur: category('interieur', 'potted_plant'),
+  succulente: category('succulente', 'flower'),
+  balcon: category('balcon', 'wb_sunny'),
+  aromatique: category('aromatique', 'leaf'),
+  potager: category('potager', 'carrot'),
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_META) as SpeciesCategory[];
 
-export const LIGHT_LABEL: Record<Light, string> = {
-  soleil: 'Plein soleil',
-  vive: 'Lumière vive',
-  indirecte: 'Lumière indirecte',
-  'mi-ombre': 'Mi-ombre',
-};
+export const LIGHT_LABEL: Record<Light, string> = liveRecord<Light>(['soleil', 'vive', 'indirecte', 'mi-ombre'], (d) => d.labels.light);
 
-export const HUMIDITY_LABEL: Record<Humidity, string> = {
-  faible: 'Air sec toléré',
-  moyenne: 'Humidité moyenne',
-  elevee: 'Air humide',
-};
+export const HUMIDITY_LABEL: Record<Humidity, string> = liveRecord<Humidity>(['faible', 'moyenne', 'elevee'], (d) => d.labels.humidity);
 
-export const LEVEL_LABEL: Record<1 | 2 | 3, string> = { 1: 'Facile', 2: 'Intermédiaire', 3: 'Exigeante' };
+export const LEVEL_LABEL: Record<1 | 2 | 3, string> = liveRecord<1 | 2 | 3>([1, 2, 3], (d) => d.labels.level);
 
 export function petLabel(s: SpeciesPreset): string {
-  if (s.petSafe === true) return 'Sans danger pour les animaux';
-  if (s.petSafe === false) return 'Toxique pour chats et chiens';
-  return 'Toxicité non renseignée';
+  const t = tr().labels.pet;
+  if (s.petSafe === true) return t.safe;
+  if (s.petSafe === false) return t.toxic;
+  return t.unknown;
 }
 
 export const SPECIES: SpeciesPreset[] = [
@@ -439,12 +445,55 @@ export const SPECIES: SpeciesPreset[] = [
   },
 ];
 
+/** Nom de base (français) de chaque fiche : une plante enregistrée dans une autre langue la retrouve quand même. */
+const BASE_NAME = new Map(SPECIES.map((s) => [s.id, s.name]));
+
+/**
+ * Les textes des fiches sont écrits en français ; dans une autre langue, ils sont relus dans
+ * `tr().species[id]` à chaque accès (repli : le texte de base).
+ */
+function localize(s: SpeciesPreset) {
+  const base = { name: s.name, water: s.water, tip: s.tip, tags: s.tags, sitterNote: s.sitterNote };
+  const text = () => tr().species[s.id];
+  Object.defineProperties(s, {
+    name: { get: () => text()?.name ?? base.name, enumerable: true, configurable: true },
+    water: { get: () => text()?.water ?? base.water, enumerable: true, configurable: true },
+    tip: { get: () => text()?.tip ?? base.tip, enumerable: true, configurable: true },
+    tags: { get: () => (base.tags ? (text()?.tags ?? base.tags) : undefined), enumerable: true, configurable: true },
+    sitterNote: { get: () => (base.sitterNote ? (text()?.sitterNote ?? base.sitterNote) : undefined), enumerable: true, configurable: true },
+  });
+}
+SPECIES.forEach(localize);
+
 const BY_ID = new Map(SPECIES.map((s) => [s.id, s]));
 /** Fiches venues de Trefle : celles des résultats de recherche et celles des plantes enregistrées. */
 const EXTRA = new Map<string, SpeciesPreset>();
 
+/**
+ * Fiche Trefle : ses conseils d'arrosage et son astuce viennent de la fiche sœur (même genre) ou de
+ * sa catégorie ; ils suivent donc la langue de l'interface. Les fiches enregistrées avant `basedOn`
+ * gardent leurs textes d'origine.
+ */
+function localizeTrefle(s: SpeciesPreset) {
+  if (s.source !== 'trefle' || s.basedOn === undefined) return;
+  const sibling = s.basedOn ? BY_ID.get(s.basedOn) : undefined;
+  const category = s.category;
+  Object.defineProperties(s, {
+    water: { get: () => sibling?.water ?? tr().labels.trefle.water[category], enumerable: true, configurable: true },
+    tip: {
+      get: () => (sibling ? tr().labels.trefle.tipSibling(sibling.name) : tr().labels.trefle.tipDefault),
+      enumerable: true,
+      configurable: true,
+    },
+  });
+}
+
 export function registerSpecies(list: SpeciesPreset[]) {
-  for (const s of list) if (!BY_ID.has(s.id)) EXTRA.set(s.id, s);
+  for (const s of list) {
+    if (BY_ID.has(s.id)) continue;
+    localizeTrefle(s);
+    EXTRA.set(s.id, s);
+  }
 }
 
 export function speciesById(id: string | undefined): SpeciesPreset | undefined {
@@ -464,7 +513,9 @@ export function speciesForPlant(plant: { species?: string; name: string }): Spec
   const byId = speciesById(plant.species);
   if (byId) return byId;
   const n = normalize(plant.name);
-  return SPECIES.find((s) => normalize(s.name) === n || (s.latin && normalize(s.latin) === n));
+  return SPECIES.find(
+    (s) => normalize(s.name) === n || normalize(BASE_NAME.get(s.id) ?? '') === n || (s.latin && normalize(s.latin) === n),
+  );
 }
 
 export function searchSpecies(query: string, category?: SpeciesCategory): SpeciesPreset[] {
@@ -480,35 +531,36 @@ export function findSpecies(query: string): SpeciesPreset[] {
   return searchSpecies(query).slice(0, 4);
 }
 
-const MONTH_NAMES = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
+/**
+ * Nom, dans la langue de l'interface, d'un mois 1–12 du catalogue (calendrier nord) tel qu'il tombe
+ * chez l'utilisateur : dans l'hémisphère sud, le juillet du catalogue s'affiche « janvier ».
+ */
 export function monthName(month: number): string {
-  return MONTH_NAMES[(month - 1 + 12) % 12];
+  return tr().dates.months[(shiftMonth(month) - 1 + 12) % 12];
 }
 
-/** "mars → mai", "toute l'année" */
+/** "mars → mai", "toute l'année" (mois du catalogue, affichés dans l'hémisphère de l'utilisateur). */
 export function monthsLabel(range: MonthRange): string {
   const [a, b] = range;
-  if ((b - a + 12) % 12 === 11) return "toute l'année";
+  if ((b - a + 12) % 12 === 11) return tr().labels.allYear;
   if (a === b) return monthName(a);
-  return `${monthName(a)} → ${monthName(b)}`;
+  return tr().labels.monthRange(monthName(a), monthName(b));
 }
 
-export const DEFAULT_ROOMS = ['Salon', 'Chambre', 'Cuisine', 'Bureau', 'Salle de bain', 'Balcon', 'Potager'];
+/** Pièces proposées à l'ajout d'une plante, dans la langue de l'interface. */
+export function defaultRooms(): string[] {
+  return Object.values(tr().labels.rooms);
+}
 
 /** Pièce proposée à l'ajout selon la catégorie de la fiche. */
 export function suggestedRoom(s: SpeciesPreset): string | undefined {
-  if (s.category === 'potager' || s.category === 'balcon') return 'Balcon';
-  if (s.category === 'aromatique') return 'Cuisine';
+  if (s.category === 'potager' || s.category === 'balcon') return tr().labels.rooms.balcony;
+  if (s.category === 'aromatique') return tr().labels.rooms.kitchen;
   return undefined;
 }
 
-export const DEFAULT_TAGS = [
-  'Lumière vive',
-  'Mi-ombre',
-  'Fragile',
-  'Sans animaux',
-  'Eau filtrée',
-  'Pot terre cuite',
-  'Bouture',
-];
+/** Étiquettes proposées à l'ajout d'une plante. */
+export function defaultTags(): string[] {
+  return tr().labels.tags;
+}
+

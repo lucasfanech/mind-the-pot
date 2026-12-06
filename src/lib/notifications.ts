@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { tr } from '../i18n/index.ts';
 import { eveningNotificationBody, groupedNotificationBody, plantsDueOn } from './care';
 import { addDays, fromKey, todayKey } from './dates';
 import type { Plant, Settings } from './types';
@@ -23,8 +24,8 @@ export function configureNotifications() {
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Rappel du jour',
-    description: 'Une notification groupée le matin, et le soir si tu le choisis',
+    name: tr().care.notif.channelName,
+    description: tr().care.notif.channelDescription,
     importance: AndroidImportance.DEFAULT,
     lightColor: '#1B5E5A',
   });
@@ -69,7 +70,7 @@ export async function rescheduleDaily(plants: Plant[], settings: Settings): Prom
     if (when.getTime() > now.getTime() + 30_000) {
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: due.length > 1 ? `Bonjour ! ${due.length} plantes t'attendent` : 'Mind the Pot',
+          title: due.length > 1 ? tr().care.notif.morningTitleMany(due.length) : tr().care.notif.morningTitle,
           body,
           data: { url },
         },
@@ -86,7 +87,7 @@ export async function rescheduleDaily(plants: Plant[], settings: Settings): Prom
     const eveningBody = eveningNotificationBody(due);
     if (settings.eveningReminder && eveningBody && evening.getTime() > when.getTime() && evening.getTime() > now.getTime() + 30_000) {
       await Notifications.scheduleNotificationAsync({
-        content: { title: 'Petit rappel du soir', body: eveningBody, data: { url } },
+        content: { title: tr().care.notif.eveningTitle, body: eveningBody, data: { url } },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: evening,

@@ -12,6 +12,7 @@ import {
   snoozeTask,
 } from '@/lib/care';
 import { addDays, diffDays, todayKey, type DayKey } from '@/lib/dates';
+import { tr } from '@/i18n';
 import { uid } from '@/lib/id';
 import { buildSampleData } from '@/lib/sample';
 import { registerSpecies, speciesById, type SpeciesPreset } from '@/lib/species';
@@ -53,6 +54,12 @@ interface State {
   guidesDone: string[];
   /** Fiches Trefle des plantes enregistrées : gardées hors ligne, sans nouvelle requête. */
   remoteSpecies: SpeciesPreset[];
+  /** Mind the Pot+ en vigueur (abonnement Google Play, ou simulation en dev) : aucune publicité. */
+  plusActive: boolean;
+  /** Dernier droit à Mind the Pot+ constaté auprès de Google Play (gardé pour démarrer hors ligne). */
+  plusEntitled: boolean;
+  /** Dev uniquement : Mind the Pot+ simulé depuis les réglages. Ignoré dans les builds de production. */
+  plusSimulated: boolean;
   hydrated: boolean;
   lastUndo: UndoEntry | null;
 
@@ -70,6 +77,10 @@ interface State {
   addTag: (name: string) => void;
   setSitter: (s: SitterSession | null) => void;
   markGuideDone: (id: string) => void;
+  /** Droit constaté auprès de Google Play (démarrage, achat, retour dans l'app, restauration). */
+  setPlusEntitlement: (entitled: boolean) => void;
+  /** Dev : simule l'abonnement sans passer par Google Play. */
+  setPlusSimulated: (on: boolean) => void;
   /** Recale les échéances tombées pendant une pause (hiver, hors saison). */
   catchUp: (today: DayKey) => void;
   loadSamples: () => void;
@@ -82,12 +93,14 @@ export const DEFAULT_SETTINGS: Settings = {
   notifHour: 8,
   notifMinute: 30,
   seasonalAdjust: true,
+  hemisphere: 'auto',
   themeMode: 'system',
   accent: 'sarcelle',
   eveningReminder: false,
   eveningHour: 19,
   ownerName: '',
   compactList: false,
+  language: 'system',
 };
 
 function buildTasks(input: PlantInput, today: DayKey, previous?: Plant, seasonal = true) {
@@ -111,6 +124,11 @@ function buildTasks(input: PlantInput, today: DayKey, previous?: Plant, seasonal
   });
 }
 
+/** Mind the Pot+ en vigueur : abonnement constaté par Google Play, ou simulation dans une build de dev. */
+function effectivePlus(entitled: boolean, simulated: boolean) {
+  return entitled || (__DEV__ && simulated);
+}
+
 /** Ajoute la fiche Trefle choisie à l'ajout ou à la modification, si elle n'est pas déjà gardée. */
 function keepRemoteSpecies(list: SpeciesPreset[], id: string | undefined): SpeciesPreset[] {
   if (!id?.startsWith('trefle:') || list.some((s) => s.id === id)) return list;
@@ -129,6 +147,9 @@ export const useStore = create<State>()(
       sitter: null,
       guidesDone: [],
       remoteSpecies: [],
+      plusActive: false,
+      plusEntitled: false,
+      plusSimulated: false,
       hydrated: false,
       lastUndo: null,
 
@@ -244,7 +265,7 @@ export const useStore = create<State>()(
           date: today,
           at: new Date().toISOString(),
           snoozeDays: d,
-          note: type === 'water' ? 'Terre humide' : undefined,
+          note: type === 'water' ? tr().care.stillMoistNote : undefined,
           intervalAfter: updated.interval,
         };
         set({
@@ -333,6 +354,11 @@ export const useStore = create<State>()(
       markGuideDone: (id) => {
         if (!get().guidesDone.includes(id)) set({ guidesDone: [...get().guidesDone, id] });
       },
+      setPlusEntitlement: (entitled) => set({ plusEntitled: entitled, plusActive: effectivePlus(entitled, get().plusSimulated) }),
+      setPlusSimulated: (on) => {
+        const simulated = __DEV__ && on;
+        set({ plusSimulated: simulated, plusActive: effectivePlus(get().plusEntitled, simulated) });
+      },
 
       catchUp: (today) => {
         const seasonal = get().settings.seasonalAdjust;
@@ -359,7 +385,14 @@ export const useStore = create<State>()(
           customTags: [],
           sitter: null,
           lastUndo: null,
-          settings: { ...DEFAULT_SETTINGS, onboarded: true, themeMode: get().settings.themeMode, accent: get().settings.accent },
+          settings: {
+            ...DEFAULT_SETTINGS,
+            onboarded: true,
+            themeMode: get().settings.themeMode,
+            accent: get().settings.accent,
+            language: get().settings.language,
+            hemisphere: get().settings.hemisphere,
+          },
         }),
     }),
     {
@@ -375,11 +408,23 @@ export const useStore = create<State>()(
         sitter: s.sitter,
         guidesDone: s.guidesDone,
         remoteSpecies: s.remoteSpecies,
+        plusEntitled: s.plusEntitled,
+        plusSimulated: s.plusSimulated,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>;
         registerSpecies(p.remoteSpecies ?? []);
-        return { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) } };
+        // Avant l'abonnement Google Play, `plusActive` ne pouvait venir que de la simulation de dev.
+        const plusEntitled = p.plusEntitled ?? false;
+        const plusSimulated = __DEV__ && (p.plusSimulated ?? p.plusActive ?? false);
+        return {
+          ...current,
+          ...p,
+          plusEntitled,
+          plusSimulated,
+          plusActive: effectivePlus(plusEntitled, plusSimulated),
+          settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
+        };
       },
       onRehydrateStorage: () => () => {
         useStore.setState({ hydrated: true });

@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { CARE_ACTION, CARE_HINT, rhythmLabel, useCareActions } from '@/components/care';
+import { rhythmLabel, useCareActions } from '@/components/care';
 import { PlantAvatar } from '@/components/PlantAvatar';
 import { Celebration, EmptyPlants } from '@/components/states';
 import { Txt } from '@/components/Txt';
 import { Badge, Button, Card, ListGroup, RoundButton, Screen, Section, SectionHeader, ThemeToggle } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, dueItems, seasonLabel, type DueItem } from '@/lib/care';
 import { formatDue, formatLong } from '@/lib/dates';
 import { useStore } from '@/store/store';
@@ -14,7 +15,6 @@ import { useToday } from '@/store/ui';
 import { useAppTheme } from '@/theme/theme';
 import { radius, spacing } from '@/theme/typography';
 
-const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`;
 const uniquePlants = (items: DueItem[]) => new Set(items.map((i) => i.plant.id)).size;
 
 export default function TodayScreen() {
@@ -23,6 +23,7 @@ export default function TodayScreen() {
   const seasonal = useStore((s) => s.settings.seasonalAdjust);
   const { markDone, postpone } = useCareActions();
   const { c } = useAppTheme();
+  const t = tr();
 
   const { todayItems, overdue, upcoming } = useMemo(() => {
     const all = dueItems(plants, today, seasonal, 7);
@@ -49,12 +50,12 @@ export default function TodayScreen() {
             {season ? ` · ${season}` : ''}
           </Txt>
           <Txt variant="displayLg" accessibilityRole="header">
-            Aujourd&apos;hui
+            {t.today.title}
           </Txt>
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.xs }}>
           <ThemeToggle />
-          <RoundButton icon="add" label="Ajouter une plante" variant="primary" onPress={() => router.push('/plante/edit')} />
+          <RoundButton icon="add" label={t.today.addPlant} variant="primary" onPress={() => router.push('/plante/edit')} />
         </View>
       </View>
 
@@ -65,10 +66,10 @@ export default function TodayScreen() {
           {hero ? (
             <Section>
               <SectionHeader
-                title="À vérifier maintenant"
+                title={t.today.checkNow}
                 right={
                   <Txt variant="labelMd" color="onSurfaceVariant" tabular>
-                    {plural(uniquePlants(todayItems), 'plante')}
+                    {t.today.plantCount(uniquePlants(todayItems))}
                   </Txt>
                 }
               />
@@ -85,7 +86,7 @@ export default function TodayScreen() {
 
           {overdue.length > 0 ? (
             <Section>
-              <SectionHeader title="En retard doux" right={<Badge tone="overdue" icon="schedule" label={plural(uniquePlants(overdue), 'plante')} />} />
+              <SectionHeader title={t.today.overdue} right={<Badge tone="overdue" icon="schedule" label={t.today.plantCount(uniquePlants(overdue))} />} />
               <ListGroup>
                 {overdue.map((item) => (
                   <DueRow key={`${item.plant.id}-${item.task.type}`} item={item} today={today} onDone={markDone} />
@@ -98,18 +99,18 @@ export default function TodayScreen() {
 
           <Section>
             <SectionHeader
-              title="À venir cette semaine"
+              title={t.today.upcoming}
               right={
                 <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push('/soin-passe')}>
                   <Txt variant="labelMd" color="primary">
-                    + Soin oublié
+                    {t.today.pastCare}
                   </Txt>
                 </Pressable>
               }
             />
             {upcoming.length === 0 ? (
               <Txt variant="bodyMd" color="onSurfaceVariant">
-                Rien de prévu dans les 7 prochains jours.
+                {t.today.nothingUpcoming}
               </Txt>
             ) : (
               upcoming.slice(0, 6).map((item) => (
@@ -142,7 +143,7 @@ export default function TodayScreen() {
               ))
             )}
             {upcoming.length > 6 ? (
-              <Button label={`Voir les ${upcoming.length - 6} autres dans le calendrier`} variant="ghost" size="sm" onPress={() => router.navigate('/calendrier')} />
+              <Button label={t.today.seeMore(upcoming.length - 6)} variant="ghost" size="sm" onPress={() => router.navigate('/calendrier')} />
             ) : null}
           </Section>
         </>
@@ -163,6 +164,7 @@ interface HeroProps {
 function HeroCard({ item, today, seasonal, onDone, onSnooze }: HeroProps) {
   const { plant, task } = item;
   const isWater = task.type === 'water';
+  const t = tr();
   return (
     <Card onPress={() => router.push(isWater ? `/verifier/${plant.id}` : `/plante/${plant.id}`)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
@@ -172,7 +174,7 @@ function HeroCard({ item, today, seasonal, onDone, onSnooze }: HeroProps) {
             <Txt variant="titleLg" numberOfLines={1} style={{ flexShrink: 1 }}>
               {plant.name}
             </Txt>
-            <Badge tone="todo" icon={CARE_META[task.type].icon} label="À faire" />
+            <Badge tone="todo" icon={CARE_META[task.type].icon} label={t.today.hero.todo} />
           </View>
           <Txt variant="bodyMd" color="onSurfaceVariant" numberOfLines={1}>
             {plant.room} · {isWater ? rhythmLabel(task, today, seasonal) : CARE_META[task.type].label}
@@ -180,18 +182,18 @@ function HeroCard({ item, today, seasonal, onDone, onSnooze }: HeroProps) {
         </View>
       </View>
       <Txt variant="bodyMd" color="onSurfaceVariant">
-        {CARE_HINT[task.type]}
+        {t.today.hints[task.type]}
       </Txt>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Button
-          label={isWater ? 'Encore humide' : 'Reporter'}
+          label={isWater ? t.today.hero.stillMoist : t.today.hero.snooze}
           variant="secondary"
           size="md"
           style={{ flex: 1 }}
           onPress={() => onSnooze(plant.id, task.type)}
         />
         <Button
-          label={isWater ? 'Sèche, arrosée' : 'Fait'}
+          label={isWater ? t.today.hero.dryWatered : t.today.hero.done}
           icon="check"
           size="md"
           style={{ flex: 1 }}
@@ -208,6 +210,7 @@ function DueRow({ item, onDone }: { item: DueItem; today: string; onDone: HeroPr
   const { plant, task, status } = item;
   const isWater = task.type === 'water';
   const late = status === 'overdue';
+  const t = tr();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md }}>
       <Pressable
@@ -221,14 +224,14 @@ function DueRow({ item, onDone }: { item: DueItem; today: string; onDone: HeroPr
           </Txt>
           <Txt variant="bodyMd" numberOfLines={1} tint={late && isWater ? c.onStatusOverdueContainer : c.onSurfaceVariant}>
             {late && isWater
-              ? `Prévu ${item.delta === -1 ? 'hier' : `il y a ${-item.delta} j`} · ${CARE_ACTION.water}`
+              ? `${t.today.plannedAgo(-item.delta)} · ${t.today.actions.water}`
               : `${plant.room} · ${CARE_META[task.type].label}`}
           </Txt>
         </View>
       </Pressable>
       <RoundButton
         icon={isWater ? 'check' : CARE_META[task.type].icon}
-        label={`${CARE_META[task.type].doneLabel} : ${plant.name}`}
+        label={t.common.labelValue(CARE_META[task.type].doneLabel, plant.name)}
         variant={isWater ? 'primary' : 'surface'}
         size={44}
         onPress={() => onDone(plant.id, task.type)}

@@ -1,32 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
 
+import { tr } from '@/i18n';
 import { CARE_META, effectiveInterval } from '@/lib/care';
 import { diffDays, formatInterval, todayKey } from '@/lib/dates';
 import type { CareTask, CareType } from '@/lib/types';
 import { useStore } from '@/store/store';
 import { useUi } from '@/store/ui';
 
-export const CARE_HINT: Record<CareType, string> = {
-  water: 'Vérifie la terre sur 2 cm : si elle est sèche au toucher, arrose doucement.',
-  mist: "Brumise le feuillage le matin, avec une eau à température ambiante.",
-  fertilize: "Ajoute l'engrais à l'eau d'arrosage, à demi-dose si tu hésites.",
-  rotate: "Tourne le pot d'un quart de tour pour que la plante pousse droit.",
-  prune: 'Retire les feuilles sèches ou abîmées avec des ciseaux propres.',
-  repot: 'Passe à un pot 2 à 3 cm plus grand, avec un terreau frais.',
-  harvest: "Cueille ce qui est mûr, de préférence le matin : la plante continue de produire.",
-};
-
-/** Verbe court affiché dans les listes ("Vérifier la terre", "Brumiser"…). */
-export const CARE_ACTION: Record<CareType, string> = {
-  water: 'Vérifier la terre',
-  mist: 'Brumiser',
-  fertilize: 'Engrais',
-  rotate: 'Tourner le pot',
-  prune: 'Tailler',
-  repot: 'Rempoter',
-  harvest: 'Récolter',
-};
+// Conseil et verbe court de chaque soin : `tr().today.hints[type]`, `tr().today.actions[type]`.
 
 /** Actions de soin avec retour haptique et, sauf `toast: false`, toast d'annulation. */
 export function useCareActions() {
@@ -39,15 +21,12 @@ export function useCareActions() {
     (plantId: string, type: CareType, opts?: { toast?: boolean }) => {
       complete(plantId, type);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      const t = tr();
       const s = useStore.getState();
       const plant = s.plants.find((p) => p.id === plantId);
-      const task = plant?.tasks.find((t) => t.type === type);
-      let msg = 'Soin enregistré · Rythme gardé';
-      if (plant && task) {
-        const n = diffDays(todayKey(), task.nextDue);
-        msg = `${CARE_META[type].doneLabel} · prochain rappel dans ${n} j`;
-      }
-      if (opts?.toast !== false) showToast(msg, { label: 'Annuler', onPress: undo });
+      const task = plant?.tasks.find((x) => x.type === type);
+      const msg = plant && task ? t.today.toast.doneNext(CARE_META[type].doneLabel, diffDays(todayKey(), task.nextDue)) : t.today.toast.done;
+      if (opts?.toast !== false) showToast(msg, { label: t.common.undo, onPress: undo });
     },
     [complete, showToast, undo],
   );
@@ -57,13 +36,10 @@ export function useCareActions() {
       const res = snooze(plantId, type, days);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       if (!res) return null;
-      const adjusted =
-        res.intervalAfter !== res.intervalBefore ? ` (rythme ajusté à ${formatInterval(res.intervalAfter)})` : '';
-      const msg =
-        type === 'water'
-          ? `Compris, on laisse la terre respirer. Prochaine vérif dans ${res.days} j${adjusted}.`
-          : `Reporté de ${res.days} j${adjusted}.`;
-      if (opts?.toast !== false) showToast(msg, { label: 'Annuler', onPress: undo });
+      const t = tr();
+      const adjusted = res.intervalAfter !== res.intervalBefore ? formatInterval(res.intervalAfter) : undefined;
+      const msg = type === 'water' ? t.today.toast.snoozedWater(res.days, adjusted) : t.today.toast.snoozed(res.days, adjusted);
+      if (opts?.toast !== false) showToast(msg, { label: t.common.undo, onPress: undo });
       return res;
     },
     [snooze, showToast, undo],
@@ -73,5 +49,5 @@ export function useCareActions() {
 }
 
 export function rhythmLabel(task: CareTask, today: string, seasonal: boolean): string {
-  return `Rythme ${formatInterval(effectiveInterval(task, today, seasonal))}`;
+  return tr().today.rhythm(formatInterval(effectiveInterval(task, today, seasonal)));
 }

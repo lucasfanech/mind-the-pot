@@ -1,0 +1,7 @@
+{
+  "slug": "mind-the-pot",
+  "package": "com.mindthepot.app",
+  "languages": ["fr-FR", "en-US", "es-ES", "it-IT", "de-DE", "pt-BR"],
+  "signingPrefix": "MIND_THE_POT_UPLOAD",
+  "certName": "Alpine Code Labs"
+}

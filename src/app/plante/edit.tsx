@@ -8,10 +8,11 @@ import { Icon } from '@/components/Icon';
 import { OnlineSpecies } from '@/components/OnlineSpecies';
 import { Txt } from '@/components/Txt';
 import { Button, Chip, Field, ListGroup, RoundButton, Screen, Section, SectionHeader, Stepper, ThemeToggle, TopBar } from '@/components/ui';
+import { tr } from '@/i18n';
 import { CARE_META, CARE_TYPES } from '@/lib/care';
 import { addDays, formatInterval, todayKey } from '@/lib/dates';
 import { pickPhoto } from '@/lib/photos';
-import { DEFAULT_ROOMS, DEFAULT_TAGS, findSpecies, monthsLabel, speciesById, speciesForPlant, suggestedRoom, type SpeciesPreset } from '@/lib/species';
+import { defaultRooms, defaultTags, findSpecies, monthsLabel, speciesById, speciesForPlant, suggestedRoom, type SpeciesPreset } from '@/lib/species';
 import type { CareType } from '@/lib/types';
 import { usePlant, useStore, type PlantInput } from '@/store/store';
 import { useUi } from '@/store/ui';
@@ -25,17 +26,22 @@ type TaskDraft = { type: CareType; enabled: boolean; interval: number; months?: 
 const DEFAULT_ENABLED: CareType[] = ['water', 'fertilize'];
 
 function lastWateredLabel(v: number): string {
-  if (v < 0) return 'Inconnu';
-  if (v === 0) return "Aujourd'hui";
-  if (v === 1) return 'Hier';
-  return `Il y a ${v} j`;
+  const t = tr();
+  if (v < 0) return t.plants.edit.unknown;
+  if (v === 0) return t.dates.today;
+  if (v === 1) return t.dates.yesterday;
+  return t.dates.daysAgo(v);
 }
 
 function intervalStep(v: number) {
   return v >= 60 ? 30 : v >= 21 ? 7 : 1;
 }
 
-const OUTDOOR_ROOMS = ['Balcon', 'Potager', 'Jardin', 'Terrasse'];
+/** Pièces d'extérieur, dans la langue de l'interface : balcon et potager proposés, plus quelques noms courants. */
+function outdoorRooms(): string[] {
+  const t = tr();
+  return [t.labels.rooms.balcony, t.labels.rooms.garden, ...t.plants.edit.outdoorRooms];
+}
 
 /** Rythmes de la fiche : les soins prévus sont activés, les autres désactivés (sauf l'arrosage). */
 function presetTasks(prev: TaskDraft[], s: SpeciesPreset): TaskDraft[] {
@@ -59,11 +65,13 @@ export default function EditPlantScreen() {
   const showToast = useUi((s) => s.showToast);
   const { c, dark } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const t = tr();
+  const te = t.plants.edit;
 
   const [name, setName] = useState(existing?.name ?? initialPreset?.name ?? '');
   const [speciesId, setSpeciesId] = useState(existing?.species ?? initialPreset?.id);
   const [photoUri, setPhotoUri] = useState(existing?.photoUri);
-  const [room, setRoom] = useState(existing?.room ?? (initialPreset && suggestedRoom(initialPreset)) ?? 'Salon');
+  const [room, setRoom] = useState(existing?.room ?? (initialPreset && suggestedRoom(initialPreset)) ?? defaultRooms()[0]);
   const [location, setLocation] = useState(existing?.location ?? '');
   const [tags, setTags] = useState<string[]>(existing?.tags ?? initialPreset?.tags ?? []);
   const [notes, setNotes] = useState(existing?.notes ?? '');
@@ -71,9 +79,9 @@ export default function EditPlantScreen() {
   const [lastWatered, setLastWatered] = useState(-1);
   const [tasks, setTasks] = useState<TaskDraft[]>(() => {
     const drafts: TaskDraft[] = CARE_TYPES.map((type) => {
-      const t = existing?.tasks.find((x) => x.type === type);
-      return t
-        ? { type, enabled: t.enabled, interval: t.baseInterval, months: t.months }
+      const saved = existing?.tasks.find((x) => x.type === type);
+      return saved
+        ? { type, enabled: saved.enabled, interval: saved.baseInterval, months: saved.months }
         : { type, enabled: !existing && DEFAULT_ENABLED.includes(type), interval: CARE_META[type].defaultInterval };
     });
     return initialPreset ? presetTasks(drafts, initialPreset) : drafts;
@@ -84,13 +92,13 @@ export default function EditPlantScreen() {
   const [presetApplied, setPresetApplied] = useState<string | null>(initialPreset?.name ?? null);
   const sheet = speciesById(speciesId) ?? speciesForPlant({ name });
   const edible = sheet?.category === 'potager' || sheet?.category === 'aromatique';
-  const visibleTasks = tasks.filter((t) => t.type !== 'harvest' || t.enabled || edible || OUTDOOR_ROOMS.includes(room));
+  const visibleTasks = tasks.filter((x) => x.type !== 'harvest' || x.enabled || edible || outdoorRooms().includes(room));
 
   const rooms = useMemo(
-    () => [...new Set([...DEFAULT_ROOMS.slice(0, 4), ...plants.map((p) => p.room), ...customRooms, room])],
+    () => [...new Set([...defaultRooms().slice(0, 4), ...plants.map((p) => p.room), ...customRooms, room])],
     [plants, customRooms, room],
   );
-  const allTags = useMemo(() => [...new Set([...DEFAULT_TAGS, ...customTags, ...tags])], [customTags, tags]);
+  const allTags = useMemo(() => [...new Set([...defaultTags(), ...customTags, ...tags])], [customTags, tags]);
   const suggestions = useMemo(
     () => (presetApplied === name ? [] : findSpecies(name).filter((s) => s.name !== name)),
     [name, presetApplied],
@@ -107,14 +115,14 @@ export default function EditPlantScreen() {
     if (s.tags) setTags((prev) => [...new Set([...prev, ...s.tags!])]);
     if (s.sitterNote && !sitterNote) setSitterNote(s.sitterNote);
     const suggested = suggestedRoom(s);
-    if (!existing && suggested && room === 'Salon') setRoom(suggested);
+    if (!existing && suggested && room === defaultRooms()[0]) setRoom(suggested);
   };
 
   const setTask = (type: CareType, patch: Partial<TaskDraft>) =>
-    setTasks((prev) => prev.map((t) => (t.type === type ? { ...t, ...patch } : t)));
+    setTasks((prev) => prev.map((x) => (x.type === type ? { ...x, ...patch } : x)));
 
   const onPhoto = async () => {
-    const uri = await pickPhoto('Photo de la plante');
+    const uri = await pickPhoto(t.plants.detail.plantPhoto);
     if (uri) setPhotoUri(uri);
   };
 
@@ -141,16 +149,16 @@ export default function EditPlantScreen() {
       router.replace({ pathname: '/onboarding', params: { step: '3' } });
       return;
     }
-    showToast(`${input.name} a rejoint tes plantes`);
+    showToast(te.added(input.name));
     router.back();
   };
 
   const remove = () => {
     if (!existing) return;
-    Alert.alert(`Supprimer ${existing.name} ?`, "Ses rappels et son historique seront effacés. C'est définitif.", [
-      { text: 'Garder', style: 'cancel' },
+    Alert.alert(te.deleteTitle(existing.name), te.deleteBody, [
+      { text: t.plants.keep, style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t.common.delete,
         style: 'destructive',
         onPress: () => {
           deletePlant(existing.id);
@@ -178,15 +186,15 @@ export default function EditPlantScreen() {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.surface }}>
       <Screen gap={spacing.lg} bottomSpace={spacing.lg}>
         <TopBar
-          left={<RoundButton icon="close" label="Fermer" onPress={() => router.back()} />}
-          title={existing ? 'Modifier la plante' : 'Nouvelle plante'}
+          left={<RoundButton icon="close" label={t.common.close} onPress={() => router.back()} />}
+          title={existing ? t.plants.editPlant : te.newTitle}
           right={<ThemeToggle />}
         />
 
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Choisir une photo"
+            accessibilityLabel={te.choosePhoto}
             onPress={onPhoto}
             style={{
               width: 80,
@@ -207,13 +215,13 @@ export default function EditPlantScreen() {
               <>
                 <Icon name="add_a_photo" size={24} color={c.onSurfaceVariant} />
                 <Txt variant="labelSm" color="onSurfaceVariant">
-                  Photo
+                  {te.photo}
                 </Txt>
               </>
             )}
           </Pressable>
           <View style={{ flex: 1, gap: spacing.sm }}>
-            <Field label="Nom ou espèce" value={name} onChangeText={setName} placeholder="Ex. Zamioculcas" autoCapitalize="sentences" returnKeyType="done" />
+            <Field label={te.nameLabel} value={name} onChangeText={setName} placeholder={te.namePlaceholder} autoCapitalize="sentences" returnKeyType="done" />
             {suggestions.length > 0 ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                 {suggestions.map((s) => (
@@ -225,18 +233,18 @@ export default function EditPlantScreen() {
               <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.replace('/catalogue')} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' }}>
                 <Icon name="book" size={16} color={c.primary} />
                 <Txt variant="labelMd" color="primary">
-                  Parcourir le catalogue
+                  {te.browseCatalogue}
                 </Txt>
               </Pressable>
             ) : null}
           </View>
         </View>
 
-        <OnlineSpecies title="Toutes les espèces" query={name} search={online} onPick={applyPreset} exclude={localIds} />
+        <OnlineSpecies title={te.allSpecies} query={name} search={online} onPick={applyPreset} exclude={localIds} />
 
         <Section gap={spacing.xs}>
           <Txt variant="labelMd" color="onSurfaceVariant">
-            Pièce
+            {te.room}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
             {rooms.map((r) => (
@@ -250,27 +258,27 @@ export default function EditPlantScreen() {
                   setRoom(n);
                 }
                 setNewRoom(null);
-              }, 'Nouvelle pièce')
+              }, te.newRoom)
             ) : (
-              <Chip label="+ Autre" bordered={false} onPress={() => setNewRoom('')} />
+              <Chip label={te.otherRoom} bordered={false} onPress={() => setNewRoom('')} />
             )}
           </View>
         </Section>
 
-        <Field label="Emplacement (facultatif)" value={location} onChangeText={setLocation} placeholder="Ex. Fenêtre est" />
+        <Field label={te.locationLabel} value={location} onChangeText={setLocation} placeholder={te.locationPlaceholder} />
 
         <Section gap={spacing.xs}>
           <Txt variant="labelMd" color="onSurfaceVariant">
-            Tags
+            {te.tags}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-            {allTags.map((t) => (
+            {allTags.map((tag) => (
               <Chip
-                key={t}
-                label={t}
-                selected={tags.includes(t)}
+                key={tag}
+                label={tag}
+                selected={tags.includes(tag)}
                 bordered={false}
-                onPress={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}
+                onPress={() => setTags(tags.includes(tag) ? tags.filter((x) => x !== tag) : [...tags, tag])}
               />
             ))}
             {newTag !== null ? (
@@ -281,37 +289,37 @@ export default function EditPlantScreen() {
                   setTags([...new Set([...tags, n])]);
                 }
                 setNewTag(null);
-              }, 'Nouveau tag')
+              }, te.newTag)
             ) : (
-              <Chip label="+ Tag" bordered={false} onPress={() => setNewTag('')} />
+              <Chip label={te.addTag} bordered={false} onPress={() => setNewTag('')} />
             )}
           </View>
         </Section>
 
         <Section>
-          <SectionHeader title="Rappels & rythme de départ" />
+          <SectionHeader title={te.remindersTitle} />
           <ListGroup>
-            {visibleTasks.map((t) => {
-              const open = expanded === t.type;
-              const color = t.enabled ? c.primary : c.onSurfaceVariant;
+            {visibleTasks.map((task) => {
+              const open = expanded === task.type;
+              const color = task.enabled ? c.primary : c.onSurfaceVariant;
               return (
-                <View key={t.type}>
+                <View key={task.type}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ expanded: open }}
-                    onPress={() => setExpanded(open ? null : t.type)}
+                    onPress={() => setExpanded(open ? null : task.type)}
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                      <Icon name={CARE_META[t.type].icon} size={20} color={color} />
-                      <Txt variant="bodyLg">{CARE_META[t.type].label}</Txt>
+                      <Icon name={CARE_META[task.type].icon} size={20} color={color} />
+                      <Txt variant="bodyLg">{CARE_META[task.type].label}</Txt>
                     </View>
-                    {t.enabled ? (
+                    {task.enabled ? (
                       <Txt variant="monoMd" tint={c.primary}>
-                        Tous les {formatInterval(t.interval)}
+                        {te.every(formatInterval(task.interval))}
                       </Txt>
                     ) : (
                       <Txt variant="labelMd" color="onSurfaceVariant">
-                        Désactivé
+                        {te.disabled}
                       </Txt>
                     )}
                   </Pressable>
@@ -319,31 +327,31 @@ export default function EditPlantScreen() {
                     <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
                         <Stepper
-                          label={`Rythme ${CARE_META[t.type].label}`}
-                          value={t.interval}
+                          label={te.rhythmOf(CARE_META[task.type].label)}
+                          value={task.interval}
                           min={1}
                           max={730}
-                          step={intervalStep(t.interval)}
+                          step={intervalStep(task.interval)}
                           format={(v) => `${formatInterval(v)}`}
-                          onChange={(v) => setTask(t.type, { interval: v, enabled: true })}
+                          onChange={(v) => setTask(task.type, { interval: v, enabled: true })}
                         />
                         <Button
-                          label={t.enabled ? 'Désactiver' : 'Activer'}
-                          variant={t.enabled ? 'outline' : 'primary'}
+                          label={task.enabled ? te.disable : te.enable}
+                          variant={task.enabled ? 'outline' : 'primary'}
                           size="sm"
-                          onPress={() => setTask(t.type, { enabled: !t.enabled })}
+                          onPress={() => setTask(task.type, { enabled: !task.enabled })}
                         />
                       </View>
-                      {t.type === 'water' ? (
+                      {task.type === 'water' ? (
                         <Txt variant="labelMd" color="onSurfaceVariant">
-                          Point de départ : le rythme s&apos;affine ensuite à chaque « Encore humide » ou arrosage.
+                          {te.waterHint}
                         </Txt>
                       ) : null}
-                      {t.type === 'harvest' ? (
+                      {task.type === 'harvest' ? (
                         <Txt variant="labelMd" color="onSurfaceVariant">
-                          {t.months
-                            ? `Rappels seulement pendant la saison de récolte : ${monthsLabel(t.months)}.`
-                            : "Rappels toute l'année. Choisis une fiche du catalogue pour suivre la saison de récolte."}
+                          {task.months
+                            ? te.harvestSeason(monthsLabel(task.months))
+                            : te.harvestAllYear}
                         </Txt>
                       ) : null}
                     </View>
@@ -358,21 +366,21 @@ export default function EditPlantScreen() {
           <View style={{ borderRadius: radius.xl, backgroundColor: c.surfaceContainerLow, padding: spacing.md, gap: spacing.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm }}>
               <View style={{ flex: 1 }}>
-                <Txt variant="titleMd">Dernier arrosage connu</Txt>
+                <Txt variant="titleMd">{te.lastWateredTitle}</Txt>
                 <Txt variant="bodyMd" color="onSurfaceVariant">
-                  Utile si tu l&apos;as déjà arrosée récemment
+                  {te.lastWateredHint}
                 </Txt>
               </View>
             </View>
-            <Stepper label="Dernier arrosage" value={lastWatered} min={-1} max={60} onChange={setLastWatered} format={lastWateredLabel} />
+            <Stepper label={te.lastWatered} value={lastWatered} min={-1} max={60} onChange={setLastWatered} format={lastWateredLabel} />
           </View>
         ) : null}
 
-        <Field label="Notes" value={notes} onChangeText={setNotes} placeholder="Ce que tu as remarqué, le terreau utilisé…" multiline numberOfLines={3} style={{ minHeight: 84 }} />
-        <Field label="Consigne pour le gardien" value={sitterNote} onChangeText={setSitterNote} placeholder="Ex. 1 verre d'eau si terre sèche" />
+        <Field label={te.notesLabel} value={notes} onChangeText={setNotes} placeholder={te.notesPlaceholder} multiline numberOfLines={3} style={{ minHeight: 84 }} />
+        <Field label={te.sitterLabel} value={sitterNote} onChangeText={setSitterNote} placeholder={te.sitterPlaceholder} />
 
         {existing ? (
-          <Button label="Supprimer la plante" icon="delete" variant="ghost" size="md" onPress={remove} />
+          <Button label={te.deletePlant} icon="delete" variant="ghost" size="md" onPress={remove} />
         ) : null}
       </Screen>
 
@@ -385,7 +393,7 @@ export default function EditPlantScreen() {
           borderTopWidth: 1,
           borderTopColor: dark ? c.outlineVariant : alpha(c.outlineVariant, 0.5),
         }}>
-        <Button label={existing ? 'Enregistrer les modifications' : 'Enregistrer la plante'} disabled={!name.trim()} onPress={save} />
+        <Button label={existing ? te.saveChanges : te.savePlant} disabled={!name.trim()} onPress={save} />
       </View>
     </KeyboardAvoidingView>
   );

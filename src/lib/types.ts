@@ -1,5 +1,7 @@
+import type { LangPref } from '../i18n/index.ts';
 import type { AccentName } from '../theme/colors.ts';
 import type { DayKey } from './dates.ts';
+import type { HemispherePref } from './hemisphere.ts';
 
 export type CareType = 'water' | 'fertilize' | 'mist' | 'prune' | 'rotate' | 'repot' | 'harvest';
 
@@ -14,7 +16,10 @@ export interface CareTask {
   nextDue: DayKey;
   /** Reports consécutifs depuis le dernier soin. */
   snoozeCount: number;
-  /** Mois actifs [début, fin] (1–12), ex. récolte des tomates de juillet à octobre ; hors de ces mois, le soin est en pause. */
+  /**
+   * Mois actifs [début, fin] (1–12), ex. récolte des tomates de juillet à octobre ; hors de ces mois, le soin est en pause.
+   * Calendrier de l'hémisphère nord, comme le catalogue : décalé de 6 mois au sud (voir lib/hemisphere).
+   */
   months?: [number, number];
 }
 
@@ -69,6 +74,8 @@ export interface Settings {
   notifHour: number;
   notifMinute: number;
   seasonalAdjust: boolean;
+  /** Saisons et calendrier du potager : hémisphère de la région du téléphone ('auto'), ou imposé. */
+  hemisphere: HemispherePref;
   themeMode: ThemeMode;
   accent: AccentName;
   /** Second rappel le soir, seulement si un soin du jour reste à faire. */
@@ -76,6 +83,8 @@ export interface Settings {
   eveningHour: number;
   ownerName: string;
   compactList: boolean;
+  /** Langue de l'interface : celle du téléphone ('system') ou une langue choisie dans les réglages. */
+  language: LangPref;
 }
 
 export interface SitterSession {

@@ -8,14 +8,18 @@ import {
   dueItems,
   effectiveInterval,
   groupedNotificationBody,
+  isOutOfSeason,
   isPaused,
   makeTask,
   plantsDueOn,
   recomputeFromLogs,
   resumeAfterPause,
+  seasonLabel,
+  seasonOf,
   snoozeTask,
 } from './care.ts';
 import { addDays, diffDays, formatDue, formatInterval } from './dates.ts';
+import { setHemisphere } from './hemisphere.ts';
 import type { CareLog, Plant } from './types.ts';
 
 const SPRING = '2026-04-10';
@@ -162,4 +166,44 @@ test('après une pause, le soin reprend au premier jour actif au lieu d’être 
   // Simple retard sans pause : on n'y touche pas.
   const late = { ...makeTask('water', 10, SPRING), nextDue: addDays(SPRING, -3) };
   assert.equal(resumeAfterPause(late, SPRING, true), late);
+});
+
+test('hémisphère sud : hiver en juillet, été en décembre, engrais en pause en juillet et pas en janvier', () => {
+  const JULY = '2026-07-15';
+  const JANUARY = '2027-01-15';
+  // Au nord (par défaut) : rien ne change.
+  assert.equal(seasonOf(JULY), 'summer');
+  assert.equal(seasonOf(WINTER), 'winter');
+  setHemisphere('south');
+  try {
+    assert.equal(seasonOf(JULY), 'winter');
+    assert.equal(seasonOf(WINTER), 'summer');
+    assert.equal(seasonOf(JANUARY), 'summer');
+    assert.equal(seasonOf(SPRING), 'mid');
+    assert.equal(seasonOf(JULY, 'north'), 'summer');
+    // Libellé de l'écran Aujourd'hui en décembre : l'été, pas l'hiver.
+    assert.equal(seasonLabel(WINTER, true), 'Été (+15 %)');
+    assert.equal(seasonLabel(JULY, true), 'Hiver (-30 %)');
+
+    // Rythme d'arrosage : +30 % en juillet, un peu plus court en janvier.
+    const water = makeTask('water', 10, JULY, addDays(JULY, -2));
+    assert.equal(effectiveInterval(water, JULY, true), 13);
+    assert.equal(effectiveInterval(water, JANUARY, true), 9);
+
+    const fert = makeTask('fertilize', 30, SPRING);
+    assert.equal(isPaused(fert, JULY, true), true);
+    assert.equal(isPaused(fert, JANUARY, true), false);
+    assert.equal(isPaused(fert, JULY, false), false);
+    // La pause d'hiver (juin → août) reprend le 1er septembre.
+    assert.equal(resumeAfterPause({ ...fert, nextDue: '2026-06-10' }, '2026-09-04', true).nextDue, '2026-09-01');
+
+    // Récolte des tomates (juillet → octobre au catalogue) : de janvier à avril au sud.
+    const tomato = makeTask('harvest', 3, SPRING, undefined, true, true, [7, 10]);
+    assert.equal(isOutOfSeason(tomato, '2026-08-15'), true);
+    assert.equal(isPaused(tomato, '2027-02-15', true), false);
+    assert.equal(isPaused(tomato, '2027-04-30', true), false);
+    assert.equal(isPaused(tomato, '2027-05-01', true), true);
+  } finally {
+    setHemisphere('north');
+  }
 });

@@ -3,6 +3,7 @@
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 
+import { tr } from '../i18n';
 import { CARE_META, effectiveInterval, isActive } from './care';
 import { addDays, diffDays, type DayKey } from './dates';
 import type { CareType, Plant, SitterSession } from './types';
@@ -45,7 +46,7 @@ export async function verifyPin(payload: SitterPayload, pin: string): Promise<bo
 }
 
 function defaultInstruction(types: CareType[]): string {
-  if (types.includes('water')) return 'Vérifier la terre, arroser si sèche';
+  if (types.includes('water')) return tr().sitter.checkSoilInstruction;
   return types.map((t) => CARE_META[t].label).join(' · ');
 }
 
