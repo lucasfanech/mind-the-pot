@@ -1,11 +1,13 @@
-// Plans 1–2 : accroche (la Monstera fane, « Ta plante a soif. ») puis, sur le drop, une goutte la réveille
-// et la marque se pose (anneau tracé, lettres pressées, sous-titre machine à écrire, tenue ≥ 1 s).
+// Plans 1–2 : accroche lisible dès l'image 0 (« Ta plante a soif depuis N jours », le compteur roule pendant que
+// la Monstera fane), puis sur le drop une goutte la réveille et la marque se pose en 4 temps (tenue ≥ 1 s) :
+// « Mind the Pot · L'app qui s'en souvient pour toi. » répond à « elle ne peut pas te le dire ».
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, clamp, mix, mixColor, ramp, springAt } from '../lib/motion';
 import { Plant, Drop } from '../components/Plant';
-import { AppIcon, Paper, WordsIn } from '../components/kit';
+import { AppIcon, Odometer, Paper, WordsIn } from '../components/kit';
 import { DROP_F } from '../timeline';
 
 const PLANT_SIZE = 700;
@@ -14,47 +16,52 @@ const plantTop = (size: number, bottom: number) => bottom - size * 0.175 - size 
 const SOIL_Y = plantTop(PLANT_SIZE, POT_BOTTOM_Y) + PLANT_SIZE * 1.05; // niveau de la terre (y = 0 du repère Plant)
 
 const WORD = 'Mind the Pot';
-const KICKER = 'Le compagnon calme de tes plantes';
+/** Jours sans eau : 2 à l'image 0, 12 juste avant la goutte (le compteur accélère). */
+const DAYS_A = 2;
+const DAYS_B = 12;
+// Le compteur bouge dès les premières images (pente 0,7) puis accélère légèrement (pente 1,3 à la fin).
+const daysAt = (f: number) => mix(DAYS_A, DAYS_B, ramp(f, 1, 86, (t) => t * (0.7 + 0.3 * t)));
+const HEAD = 116; // taille du titre d'accroche
+const TEXT_OUT = DROP_F - 7;
 
 export const Opening: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const d = f - DROP_F; // frames depuis le drop
 
-  // Flétrissement pendant l'accroche, puis réveil en ressort au drop.
-  const wiltHook = 0.12 + 0.86 * ramp(f, 4, 96, EASE.swift);
+  // Déjà fanée à l'image 0 (l'accroche se comprend sans attendre), elle s'affaisse au rythme des jours sans eau.
+  const days = daysAt(f);
+  const wiltHook = 0.5 + 0.48 * (days - DAYS_A) / (DAYS_B - DAYS_A);
   const revive = d >= 0 ? springAt(f, DROP_F + 1, { damping: 11, stiffness: 120 }) : 0;
   const wilt = d >= 0 ? clamp(wiltHook * (1 - revive), -0.15, 1) : wiltHook;
 
-  // Poussée de caméra lente pendant l'accroche, petit coup au drop (impact plein cadre n°1).
-  const push = 1 + 0.05 * ramp(f, 0, DROP_F, EASE.linear);
+  // Poussée de caméra pendant l'accroche, petit coup au drop (impact plein cadre n°1).
+  const push = 1 + 0.06 * ramp(f, 0, DROP_F, EASE.linear);
   const punch = d >= 0 && d < 10 ? 1 + 0.035 * (1 - ramp(f, DROP_F, 10, EASE.out)) : 1;
+  // Image 0 : le titre est déjà entier et se pose d'un coup (punch-in, pas de fondu depuis le vide).
+  const headIn = ramp(f, 0, 9, EASE.out);
 
   // Après le drop, la plante descend et rétrécit pour laisser la place au logo.
-  const settle = ramp(f, DROP_F + 6, 30, EASE.smooth);
-  const pScale = mix(1, 0.52, settle);
-  const pY = mix(0, 210, settle);
+  const settle = ramp(f, DROP_F + 1, 14, EASE.out); // vite : le mot-symbole ne doit jamais recouvrir la plante
+  const pScale = mix(1, 0.58, settle);
+  const pY = mix(0, 120, settle);
 
   // Feuille qui tombe (une seule, pendant l'accroche).
-  const leafT = ramp(f, 58, 50, EASE.linear);
+  const leafT = ramp(f, 34, 56, EASE.linear);
   const leafY = mix(860, 1560, leafT * leafT);
   const leafX = 330 + Math.sin(leafT * 7) * 60;
 
   // Goutte : naît sous le sous-titre (elle ne le traverse pas), chute accélérée jusqu'à la terre pile sur le drop.
   const dropT = ramp(f, DROP_F - 18, 18, (t) => t * t);
-  const dropY = mix(770, SOIL_Y - 60, dropT);
+  const dropY = mix(700, SOIL_Y - 60, dropT);
   const dropIn = ramp(f, DROP_F - 18, 4, EASE.out);
 
   // Éclaboussure.
   const splash = d >= 0 ? ramp(f, DROP_F, 26, EASE.out) : 0;
 
-  // Marque.
-  const brandOut = ramp(f, DROP_F + 106, 8, EASE.exit);
-  const iconIn = springAt(f, DROP_F + 4, { damping: 14, stiffness: 160 });
-  const ringDraw = ramp(f, DROP_F + 8, 20, EASE.swift);
-  const leafGrow = ramp(f, DROP_F + 18, 16, EASE.land);
-  const kStart = DROP_F + 50;
-  const typed = Math.floor(clamp((f - kStart) / 0.95, 0, KICKER.length));
-  const cursorOn = f < kStart + KICKER.length * 0.95 + 26 ? Math.floor(f / 4) % 2 === 0 : false;
+  // Marque, compressée en 4 temps : icône (ressort), lettres pressées, promesse ; coupe franche sur le temps 12.
+  const iconIn = springAt(f, DROP_F + 1, { damping: 14, stiffness: 210 });
+  const ringDraw = ramp(f, DROP_F + 2, 14, EASE.swift);
+  const leafGrow = ramp(f, DROP_F + 9, 12, EASE.land);
 
   return (
     <AbsoluteFill>
@@ -75,8 +82,8 @@ export const Opening: React.FC = () => {
           })}
         </div>
         {/* feuille qui tombe */}
-        {f >= 58 && f < 112 && (
-          <svg width={70} height={70} viewBox="-35 -60 70 70" style={{ position: 'absolute', left: leafX, top: leafY, transform: `rotate(${leafT * 300}deg)`, opacity: 1 - ramp(f, 100, 10, EASE.linear) }}>
+        {f >= 34 && f < 92 && (
+          <svg width={70} height={70} viewBox="-35 -60 70 70" style={{ position: 'absolute', left: leafX, top: leafY, transform: `rotate(${leafT * 300}deg)`, opacity: 1 - ramp(f, 80, 10, EASE.linear) }}>
             <path d="M0 0 C 26 -6 28 -40 0 -56 C -28 -40 -26 -6 0 0 Z" fill={C.wilt} />
           </svg>
         )}
@@ -93,32 +100,38 @@ export const Opening: React.FC = () => {
         })}
       </AbsoluteFill>
 
-      {/* Accroche */}
+      {/* Accroche : entière dès l'image 0 */}
       {d < 0 && (
-        <div style={{ position: 'absolute', left: 70, right: 70, top: 280 }}>
-          <WordsIn words={['Ta', 'plante', '\n', 'a', { t: 'soif.', italic: true, color: C.accent }]} start={2} each={5} size={150} lineHeight={1.0} exitAt={DROP_F - 6} />
-          <WordsIn words={['Et', 'elle', 'ne', 'peut', 'pas', '\n', 'te', 'le', 'dire.']} start={40} each={3} size={64} color={C.onSurfaceVariant} lineHeight={1.15} style={{ marginTop: 36 }} exitAt={DROP_F - 6} />
+        <div style={{ position: 'absolute', left: 60, right: 60, top: 250, textAlign: 'center', transform: `scale(${mix(1.1, 1, headIn)})`, transformOrigin: '50% 30%', opacity: 1 - ramp(f, TEXT_OUT, 7, EASE.exit) }}>
+          <div style={{ fontFamily: FONT.serif, fontWeight: 600, fontSize: HEAD, lineHeight: 1.02, letterSpacing: '-0.025em', color: C.onSurface, whiteSpace: 'nowrap' }}>
+            Ta plante a <span style={{ fontFamily: FONT.serifItalic, color: C.accent }}>soif</span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 26, fontFamily: FONT.serif, fontWeight: 600, fontSize: HEAD, lineHeight: 1.02, letterSpacing: '-0.025em', color: C.onSurface, whiteSpace: 'nowrap' }}>
+            <span>depuis</span>
+            <span style={{ display: 'inline-flex', alignItems: 'flex-end', color: C.accent }}>
+              <Odometer value={days} digits={2} size={HEAD} color={C.accent} vel={Math.abs(daysAt(f + 0.5) - daysAt(f - 0.5))} />
+            </span>
+            <span>jours.</span>
+          </div>
+          <WordsIn words={['Et', 'elle', 'ne', 'peut', 'pas', 'te', 'le', 'dire.']} start={30} each={2.5} size={62} font="sans" weight={500} color={C.onSurfaceVariant} lineHeight={1.15} style={{ marginTop: 34 }} />
         </div>
       )}
 
       {/* Marque */}
       {d >= 0 && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 300, textAlign: 'center', opacity: 1 - brandOut, transform: `translateY(${-brandOut * 40}px) scale(${1 - brandOut * 0.1})` }}>
-          <div style={{ display: 'inline-block', transform: `scale(${0.6 + 0.4 * iconIn})`, opacity: clamp(iconIn * 2, 0, 1), filter: 'drop-shadow(0 26px 40px rgba(20,40,36,0.28))' }}>
-            <AppIcon size={250} draw={ringDraw} leaf={leafGrow} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center' }}>
+          <div style={{ display: 'inline-block', transform: `scale(${0.6 + 0.4 * iconIn})`, opacity: clamp(iconIn * 2.5, 0, 1), filter: 'drop-shadow(0 26px 40px rgba(20,40,36,0.28))' }}>
+            <AppIcon size={230} draw={ringDraw} leaf={leafGrow} />
           </div>
-          <div style={{ marginTop: 44, fontFamily: FONT.serif, fontWeight: 600, fontSize: 138, color: C.onSurface, letterSpacing: '-0.025em', lineHeight: 1 }}>
+          <div style={{ marginTop: 40, fontFamily: FONT.serif, fontWeight: 600, fontSize: 138, color: C.onSurface, letterSpacing: '-0.025em', lineHeight: 1 }}>
             {WORD.split('').map((ch, i) => {
-              const p = ramp(f, DROP_F + 22 + i * 2.2, 12, EASE.out);
+              const p = ramp(f, DROP_F + 7 + i * 1.1, 9, EASE.out);
               return (
                 <span key={i} style={{ display: 'inline-block', whiteSpace: 'pre', opacity: p, transform: `scale(${mix(1.6, 1, p)})`, transformOrigin: '50% 100%', filter: p < 0.99 ? `blur(${(1 - p) * 6}px)` : undefined }}>{ch}</span>
               );
             })}
           </div>
-          <div style={{ marginTop: 30, fontFamily: FONT.sans, fontWeight: 500, fontSize: 46, color: C.primary, letterSpacing: '-0.01em', height: 60 }}>
-            {KICKER.slice(0, typed)}
-            <span style={{ display: 'inline-block', width: 4, height: 46, marginLeft: 4, verticalAlign: -6, background: C.accent, opacity: f >= kStart && cursorOn ? 1 : 0 }} />
-          </div>
+          <WordsIn words={['L’app', 'qui', { t: 's’en', color: C.primary }, { t: 'souvient', color: C.primary }, 'pour', 'toi.']} start={DROP_F + 11} each={1.6} dur={10} size={54} font="sans" weight={600} color={C.onSurfaceVariant} style={{ marginTop: 34 }} />
         </div>
       )}
     </AbsoluteFill>

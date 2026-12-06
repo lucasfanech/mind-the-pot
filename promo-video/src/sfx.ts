@@ -1,9 +1,11 @@
 // Table centrale des SFX (sound-design §4) : chaque son est épinglé sur la crête voulue, relative au plan.
 // Sequence.from = crête visée − crête interne du fichier (mesurée dans audio-manifest.json) − décalage de sortie.
 import manifest from '../public/audio/sfx/audio-manifest.json';
-import { SHOTS, DROP_F, BEAT } from './timeline';
+import { SHOTS, DROP_F, BEAT, at } from './timeline';
 import { popFrameOf } from './scenes/Journal';
 import { PICKER_S0, PICKER_STEP } from './scenes/Picker';
+import { PILL_AT, NAMES_FIN } from './scenes/Names';
+import { FIELD_LAND } from './scenes/Field';
 
 export type Sfx = { from: number; src: string; volume: number; dur?: number; note: string };
 
@@ -40,50 +42,51 @@ const pin = (peakF: number, src: string, volume: number, note: string, dur?: num
 });
 
 const S = SHOTS;
-const NAMES_STEP = BEAT * 1.5;
 
 export const SFX: Sfx[] = [
-  // 1. Ouverture : la goutte tombe sur le drop, éclaboussure.
-  pin(S.opening.from + DROP_F, F.drop, 0.75, 'goutte touche la terre', 20),
-  pin(S.opening.from + DROP_F + 1, F.splash, 0.32, 'éclaboussure', 30),
-  // 2. Aujourd'hui : le téléphone monte, la notif glisse, deux étiquettes, sortie en fouet.
-  pin(S.today.from + 8, F.whoosh, 0.32, 'téléphone monte', 14),
-  pin(S.today.from + 52, F.swish, 0.3, 'notif glisse', 12),
-  pin(S.today.from + 84, F.swish, 0.2, 'étiquette « 1 notif pour toutes »', 12),
-  pin(S.today.from + 112, F.swish, 0.16, 'étiquette « Fait en un tap »', 12),
+  // 1. Ouverture : une feuille se détache, la goutte tombe sur le drop, éclaboussure.
+  pin(at('opening', 40), F.leaves, 0.2, 'une feuille se détache', 24),
+  pin(at('opening', DROP_F), F.drop, 0.75, 'goutte touche la terre', 20),
+  pin(at('opening', DROP_F + 1), F.splash, 0.32, 'éclaboussure', 30),
+  pin(at('opening', DROP_F + 5), F.twinkle, 0.22, 'le logo se pose', 45),
+  // 2. Aujourd'hui (joué accéléré : positions en images de conception, converties par at()).
+  pin(at('today', 2), F.whoosh, 0.32, 'téléphone monte', 14),
+  pin(at('today', 52), F.swish, 0.3, 'notif glisse', 12),
+  pin(at('today', 84), F.swish, 0.2, 'étiquette « 1 notif pour toutes »', 12),
+  pin(at('today', 112), F.swish, 0.16, 'étiquette « Fait en un tap »', 12),
   pin(S.verify.from - 2, F.whoosh, 0.42, 'fouet vers Vérifier', 14),
   // 3. Vérifier : l'appui, le badge, le rythme qui passe à 17 j.
-  pin(S.verify.from + 58, F.switchClick, 0.55, 'appui « Encore humide »', 8),
-  pin(S.verify.from + 70, F.key, 0.22, 'badge +4 j', 8),
-  pin(S.verify.from + 94, F.key, 0.28, 'odomètre se pose sur 17 j', 8),
+  pin(at('verify', 58), F.switchClick, 0.55, 'appui « Encore humide »', 8),
+  pin(at('verify', 70), F.key, 0.22, 'badge +4 j', 8),
+  pin(at('verify', 94), F.key, 0.28, 'odomètre se pose sur 17 j', 8),
   pin(S.names.from + 4, F.swish, 0.3, 'fond sarcelle pousse', 12),
-  // 4. Noms : chaque pilule claque (deux échantillons alternés, volume dégressif), puis « aucune plante. ».
-  ...[0, 1, 2, 3, 4].map((k) =>
-    pin(S.names.from + 12 + k * NAMES_STEP + 3, k % 2 ? F.key : F.switchClick, [0.42, 0.3, 0.36, 0.26, 0.32][k], `pilule ${k + 1}`, 8),
+  // 4. Noms : chaque pilule claque (deux échantillons alternés), de plus en plus vite, puis « aucune plante. ».
+  ...PILL_AT.map((t, k) =>
+    pin(S.names.from + t + 3, k % 2 ? F.key : F.switchClick, [0.42, 0.3, 0.36, 0.26, 0.32][k], `pilule ${k + 1}`, 8),
   ),
-  pin(S.names.from + 12 + 5 * NAMES_STEP + 4, F.swish, 0.34, '« aucune plante. »', 12),
+  pin(S.names.from + NAMES_FIN + 4, F.swish, 0.34, '« aucune plante. »', 12),
   // 5. Champ de 150 plantes : feuillage, montée vers le compteur, coup sourd à 150.
-  pin(S.field.from + 8, F.leaves, 0.3, 'la première plante pousse', 24),
-  pin(S.field.from + 50, F.leaves, 0.34, 'la vague de plantes', 30),
-  pin(S.field.from + 86, F.riser, 0.42, 'montée vers 150', 72),
-  pin(S.field.from + 86, F.kick, 0.42, 'compteur claque sur 150', 12),
+  pin(at('field', 4), F.leaves, 0.3, 'la première plante pousse', 24),
+  pin(at('field', 40), F.leaves, 0.26, 'la vague de plantes', 30),
+  pin(at('field', FIELD_LAND), F.riser, 0.3, 'montée vers 150', 72),
+  pin(at('field', FIELD_LAND - 1), F.kick, 0.3, 'compteur claque sur 150', 12),
   // 6. Liste : le téléphone entre par la droite.
-  pin(S.list.from + 7, F.passBy, 0.34, 'téléphone entre', 24),
+  pin(at('list', 7), F.passBy, 0.34, 'téléphone entre', 24),
   // 7. Journal : le téléphone monte, la photo est « prise », une photo à chaque fois sur la frise.
-  pin(S.journal.from + 8, F.swish, 0.22, 'téléphone monte', 12),
-  pin(S.journal.from + 44, F.shutter, 0.6, 'déclic : la photo devient la première carte', 10),
-  ...[1, 2, 3, 4].map((i) => pin(S.journal.from + popFrameOf(i) + 2, F.shutter, [0.38, 0.32, 0.36, 0.52][i - 1], `déclic carte ${i + 1}`, 8)),
-  pin(S.journal.from + 120, F.passBy, 0.28, 'travelling de la frise', 24),
+  pin(at('journal', 8), F.swish, 0.22, 'téléphone monte', 12),
+  pin(at('journal', 44), F.shutter, 0.6, 'déclic : la photo devient la première carte', 10),
+  ...[1, 2, 3, 4].map((i) => pin(at('journal', popFrameOf(i) + 2), F.shutter, [0.38, 0.32, 0.36, 0.52][i - 1], `déclic carte ${i + 1}`, 8)),
+  pin(at('journal', 120), F.passBy, 0.28, 'travelling de la frise', 24),
   // 8. Sélecteur : le téléphone monte, chaque ligne s'enclenche, bascule en mode sombre.
   pin(S.picker.from + 6, F.whoosh, 0.3, 'téléphone monte', 14),
-  ...[0, 1, 2, 3, 4, 5].map((k) =>
-    pin(S.picker.from + PICKER_S0 + k * PICKER_STEP + 3, k % 2 ? F.key : F.switchClick, [0.34, 0.26, 0.3, 0.22, 0.26, 0.2][k], `cran ${k + 2}`, 8),
+  ...[0, 1, 2, 3, 4].map((k) =>
+    pin(S.picker.from + PICKER_S0 + k * PICKER_STEP + 3, k % 2 ? F.key : F.switchClick, [0.34, 0.26, 0.3, 0.22, 0.26][k], `cran ${k + 2}`, 8),
   ),
-  pin(S.picker.from + PICKER_S0 + 5 * PICKER_STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
+  pin(S.picker.from + PICKER_S0 + 4 * PICKER_STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
   // 9. Outro : montée → tampon du logo → scintillement (riser → impact → sparkle).
   pin(S.outro.from + 4, F.passBy, 0.3, 'les éléments volent vers le centre', 24),
   pin(S.outro.from + Math.round(2 * BEAT), F.riser, 0.32, 'montée vers le tampon', 72),
   pin(S.outro.from + Math.round(2 * BEAT), F.thump, 0.46, 'tampon du logo', 45),
   pin(S.outro.from + Math.round(2 * BEAT) + 16, F.twinkle, 0.42, 'la feuille du logo pousse', 75),
-  pin(S.outro.from + Math.round(2 * BEAT) + 53, F.switchClick, 0.32, 'appel à l’action', 8),
+  pin(S.outro.from + Math.round(2 * BEAT) + 37, F.switchClick, 0.32, 'appel à l’action', 8),
 ];

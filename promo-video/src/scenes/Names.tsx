@@ -1,14 +1,14 @@
 // Plan 5 (pill-slot-cycle) : « N'oublie plus » reste immobile, la pilule roule d'une plante à l'autre
-// (une illustration par espèce), puis la phrase se conclut : « N'oublie plus aucune plante. »
+// (une illustration par espèce) en accélérant (1,25 → 0,5 temps), puis la phrase se conclut : « N'oublie plus aucune plante. »
 import React from 'react';
-import { AbsoluteFill, interpolate, Easing, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, interpolate, Easing } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, mix, ramp, softShadow } from '../lib/motion';
 import { Paper, WordsIn } from '../components/kit';
 import { Plant, type Species } from '../components/Plant';
-import { BEAT, SHOTS } from '../timeline';
+import { BEAT } from '../timeline';
 
-const DUR = SHOTS.names.dur;
 const PILLS: { label: string; sp: Species }[] = [
   { label: 'ta Monstera', sp: 'monstera' },
   { label: 'ton Pilea', sp: 'pilea' },
@@ -16,11 +16,12 @@ const PILLS: { label: string; sp: Species }[] = [
   { label: 'ton Cactus', sp: 'cactus' },
   { label: 'ta Calathea', sp: 'calathea' },
 ];
-const INTRO = 12;
-const STEP = BEAT * 1.5; // 21,8 f : une pilule par temps pointé
+/** Arrivée de chaque pilule (images) : l'écart passe de 1,25 à 0,5 temps, la phrase s'emballe jusqu'à « aucune plante. ». */
+export const PILL_AT = [0.5, 1.75, 2.75, 3.5, 4].map((b) => b * BEAT);
+export const NAMES_FIN = 4.5 * BEAT;
 const SWAP = 8;
 const FIN = 14;
-const CYCLE_END = INTRO + PILLS.length * STEP;
+const CYCLE_END = NAMES_FIN;
 const SLOT_Y = 860;
 
 const Pill: React.FC<{ label: string; sp: Species; lift?: number; f: number }> = ({ label, sp, lift = 0, f }) => (
@@ -36,16 +37,16 @@ const inYAt = (bf: number) => mix(130, 0, ramp(bf, 0, SWAP, EASE.snappy));
 const outYAt = (bf: number) => mix(0, -140, ramp(bf, 0, SWAP - 1, EASE.exit));
 
 export const Names: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   // Le fond sarcelle pousse l'écran précédent par le bas.
-  const wipe = ramp(f, 0, 10, EASE.snappy);
-  const rel = f - INTRO;
-  const idx = Math.max(0, Math.min(Math.floor(rel / STEP), PILLS.length - 1));
-  const bf = rel - idx * STEP;
+  const wipe = ramp(f, -4, 12, EASE.snappy); // pré-lancé : jamais d'image vide à la coupe
+  let idx = 0;
+  PILL_AT.forEach((t, k) => { if (f >= t) idx = k; });
+  const bf = f - PILL_AT[idx];
   const fin = f >= CYCLE_END;
 
   let slot: React.ReactNode = null;
-  if (!fin && rel >= 0) {
+  if (!fin && f >= PILL_AT[0]) {
     const inc = PILLS[idx];
     const out = idx > 0 ? PILLS[idx - 1] : null;
     const inT = ramp(bf, 0, SWAP, EASE.snappy);
@@ -90,10 +91,13 @@ export const Names: React.FC = () => {
           <Plant species={(['snake', 'pilea', 'fern', 'cactus', 'calathea', 'pothos', 'monstera'] as Species[])[k]} growth={ramp(f, 20 + k * 10, 60, EASE.out)} frame={f} seed={k + 9} size={150} showPot={false} />
         </div>
       ))}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 560 }}>
-        <WordsIn words={['N’oublie', 'plus']} start={2} each={5} size={136} color={C.background} />
+      {/* lente poussée sur la phrase finale : l'image ne reste jamais figée */}
+      <div style={{ position: 'absolute', inset: 0, transform: `scale(${1 + 0.07 * ramp(f, CYCLE_END - 4, 40, EASE.out)})`, transformOrigin: '50% 42%' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 560 }}>
+          <WordsIn words={['N’oublie', 'plus']} start={-3} each={4} size={136} color={C.background} />
+        </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: SLOT_Y }}>{slot}</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: SLOT_Y }}>{slot}</div>
     </AbsoluteFill>
   );
 };

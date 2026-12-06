@@ -1,6 +1,6 @@
 # Mind the Pot · vidéo produit verticale
 
-Vidéo promo 9:16 (1080 × 1920, 30 i/s, 51 s) pour TikTok et Instagram Reels, faite en
+Vidéo promo 9:16 (1080 × 1920, 30 i/s, 40 s) pour TikTok et Instagram Reels, faite en
 [Remotion](https://www.remotion.dev) avec la méthode du skill
 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft).
 

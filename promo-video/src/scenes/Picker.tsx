@@ -1,7 +1,8 @@
 // Plan 9 (picker-carousel-feature-cycle) : sélecteur vertical aimanté, la pilule reste fixe et les fonctionnalités
 // la traversent ; l'écran du téléphone suit chaque arrêt. La dernière (« Mode sombre ») bascule le décor en sombre.
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, mix, mixColor, ramp, softShadow } from '../lib/motion';
 import { Ico, Paper, Phone, Screen } from '../components/kit';
@@ -14,14 +15,13 @@ const ITEMS: { label: string; ico: IcoK; screen: React.ReactNode; dark?: boolean
   { label: 'Chaque soin, son rythme', ico: 'leaf', screen: <Screen src="plante-edit-tall.png" scroll={280} cssH={2400} /> },
   { label: 'Un calendrier clair', ico: 'calendar', screen: <Screen src="calendrier.png" pinTabbar /> },
   { label: 'Un suivi sans culpabilité', ico: 'chart', screen: <Screen src="suivi.png" pinTabbar /> },
-  { label: '55 fiches de soin', ico: 'book', screen: <Screen src="catalogue.png" /> },
-  { label: '12 guides pas à pas', ico: 'list', screen: <Screen src="guides.png" /> },
+  { label: '55 fiches & 12 guides', ico: 'book', screen: <Screen src="catalogue.png" /> },
   { label: 'Mode Plant-Sitter', ico: 'key', screen: <Screen src="plant-sitter.png" /> },
   { label: 'Mode sombre', ico: 'moon', screen: <Screen src="today-dark.png" pinTabbar dark />, dark: true },
 ];
-/** Un arrêt tous les 2 temps (~1 s) : assez long pour lire la ligne et voir l'écran. */
-export const PICKER_S0 = 2 * BEAT;
-export const PICKER_STEP = 2 * BEAT;
+/** Un arrêt tous les 1,75 temps (0,85 s) : rythme de « tour des fonctionnalités », la ligne reste lisible. */
+export const PICKER_S0 = 1.5 * BEAT;
+export const PICKER_STEP = 1.75 * BEAT;
 const S0 = PICKER_S0;
 const STEP = PICKER_STEP;
 const HOLD = 0.55;
@@ -39,7 +39,7 @@ const posAt = (f: number) => {
 };
 
 export const Picker: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const pos = posAt(f);
   const dark = clamp(pos - (ITEMS.length - 2), 0, 1);
   const enter = ramp(f, -4, 16, EASE.snappy); // pré-lancée : pas d'image vide à la coupe

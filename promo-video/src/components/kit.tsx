@@ -1,6 +1,7 @@
 // Briques partagées : fond parchemin, téléphone Android 3D, texte cinétique, logo, puces, odomètre.
 import React from 'react';
-import { Img, staticFile, useCurrentFrame } from 'remotion';
+import { Img, staticFile } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, alpha, clamp, hash01, mix, ramp, softShadow, springAt } from '../lib/motion';
 
@@ -28,7 +29,7 @@ const grain = () => {
   return grainUrl;
 };
 export const Grain: React.FC<{ opacity?: number }> = ({ opacity = 0.05 }) => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const ox = Math.floor(hash01(Math.floor(f / 2)) * 240);
   const oy = Math.floor(hash01(Math.floor(f / 2) + 9) * 240);
   return <div style={{ position: 'absolute', inset: 0, backgroundImage: grain(), backgroundPosition: `${ox}px ${oy}px`, opacity, mixBlendMode: 'multiply', pointerEvents: 'none' }} />;
@@ -191,7 +192,7 @@ export const WordsIn: React.FC<{
   exitAt?: number;
   style?: React.CSSProperties;
 }> = ({ words, start, each = 4, size, color = C.onSurface, font = 'serif', weight = 600, align = 'center', lineHeight = 1.05, width, dur = 14, exitAt, style }) => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const out = exitAt !== undefined ? ramp(f, exitAt, 8, EASE.exit) : 0;
   return (
     <div style={{ width, textAlign: align, lineHeight, fontSize: size, letterSpacing: font === 'serif' ? '-0.02em' : '-0.01em', color, opacity: 1 - out, transform: `translateY(${-out * 40}px)`, filter: out > 0.01 ? `blur(${out * 10}px)` : undefined, ...style }}>
@@ -213,7 +214,7 @@ export const WordsIn: React.FC<{
 
 /** Trait de marqueur sous un mot (carte marker-underline-title). */
 export const Marker: React.FC<{ start: number; width: number; color?: string; dur?: number; thickness?: number; style?: React.CSSProperties }> = ({ start, width, color = C.accent, dur = 14, thickness = 14, style }) => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const p = ramp(f, start, dur, EASE.out);
   return (
     <svg width={width} height={thickness * 2.4} viewBox={`0 0 ${width} ${thickness * 2.4}`} style={{ overflow: 'visible', ...style }}>

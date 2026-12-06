@@ -1,13 +1,14 @@
 // Plan 3 (radial-ripple-phone-chips) : ondes concentriques qui respirent, le téléphone monte en 3D avec le vrai écran
 // « Aujourd'hui » qui défile seul, la notification groupée du matin glisse en haut, deux puces sortent de part et d'autre.
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C } from '../theme';
 import { EASE, mix, ramp, softShadow, velocity } from '../lib/motion';
 import { Chip, Ico, Notif, Paper, Phone, Screen, WordsIn, chipPop } from '../components/kit';
-import { SHOTS } from '../timeline';
+import { designDur } from '../timeline';
 
-const DUR = SHOTS.today.dur;
+const DUR = designDur('today'); // durée de conception (le plan est joué accéléré, voir timeline.ts)
 const RINGS = [
   { size: 2500, color: '#CFDCDA' },
   { size: 1950, color: '#D8E3E1' },
@@ -18,9 +19,9 @@ const RINGS = [
 const exitX = (f: number) => -1300 * ramp(f, DUR - 9, 9, EASE.exit);
 
 export const Today: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const t = f / (DUR - 1);
-  const rise = ramp(f, 0, 30, EASE.snappy);
+  const rise = ramp(f, -10, 30, EASE.snappy); // pré-lancé : le téléphone est déjà en route à la coupe
   const drift = ramp(f, 20, DUR - 20, EASE.smooth);
   const pose = {
     x: 540 + exitX(f),
@@ -52,7 +53,7 @@ export const Today: React.FC = () => {
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 40% 30% at 50% 62%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 100%)' }} />
 
       <div style={{ position: 'absolute', left: 60, right: 60, top: 250 }}>
-        <WordsIn words={['Un', 'seul', 'rappel,', '\n', { t: 'chaque', italic: true, color: C.primary }, { t: 'matin.', italic: true, color: C.primary }]} start={4} each={4} size={104} lineHeight={1.02} exitAt={DUR - 10} />
+        <WordsIn words={['Un', 'seul', 'rappel,', '\n', { t: 'chaque', italic: true, color: C.primary }, { t: 'matin.', italic: true, color: C.primary }]} start={-4} each={4} size={104} lineHeight={1.02} exitAt={DUR - 10} />
       </div>
 
       <div style={{ position: 'absolute', inset: 0, filter: vx > 2 ? `blur(${Math.min(14, vx * 0.08)}px)` : undefined }}>

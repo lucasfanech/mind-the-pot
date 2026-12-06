@@ -2,14 +2,15 @@
 // Raccord : à la fin du zoom, la photo occupe exactement la place de la photo de la première carte de la frise
 // (timeline-travel), coupe franche, puis recul : la même plante grandit de mars à aujourd'hui.
 import React, { useId } from 'react';
-import { AbsoluteFill, interpolate, Easing, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, interpolate, Easing } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, mix, ramp, softShadow, springAt } from '../lib/motion';
 import { Paper, Phone, Screen, STATUS_H, WordsIn } from '../components/kit';
 import { GrowthScene } from '../GrowthPhoto';
-import { SHOTS } from '../timeline';
+import { designDur } from '../timeline';
 
-const DUR = SHOTS.journal.dur;
+const DUR = designDur('journal'); // durée de conception (le plan est joué accéléré, voir timeline.ts)
 
 // Partie A : téléphone + zoom dans la photo de mars (capture plante-tall.png, coordonnées CSS mesurées).
 const PHONE_W = 600;
@@ -98,7 +99,7 @@ const Card: React.FC<{ i: number; f: number; reveal?: number }> = ({ i, f, revea
 };
 
 export const Journal: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
 
   // ── Partie A : le téléphone monte, la fiche défile jusqu'au journal, zoom dans la photo de mars.
   const enter = ramp(f, -4, 16, EASE.snappy); // pré-lancée : pas d'image vide à la coupe
@@ -183,7 +184,7 @@ export const Journal: React.FC = () => {
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 560, background: `linear-gradient(180deg, ${C.background} 0%, ${C.background} 86%, rgba(251,249,245,0) 100%)`, opacity: ramp(f, ZOOM_A - 4, 12, EASE.out) * (1 - ramp(f, T0, 10, EASE.linear)) }} />
       <div style={{ position: 'absolute', left: 60, right: 60, top: 260 }}>
         {f < 132 ? (
-          <WordsIn words={['Une', 'photo', '\n', 'à', 'chaque', 'fois.']} start={2} each={4} size={108} lineHeight={1.02} exitAt={124} />
+          <WordsIn words={['Une', 'photo', '\n', 'à', 'chaque', 'fois.']} start={0} each={4} size={108} lineHeight={1.02} exitAt={124} />
         ) : (
           <WordsIn words={['Regarde-la', '\n', { t: 'grandir.', italic: true, color: C.accent }]} start={132} each={6} size={124} lineHeight={1.0} exitAt={DUR - 7} />
         )}

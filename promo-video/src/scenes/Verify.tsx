@@ -2,14 +2,15 @@
 // un doigt touche « Encore humide », le curseur glisse en 8 f, « +4 j » saute, et le rythme roule de 13 j à 17 j
 // (valeurs réelles de l'écran « Vérifie la terre » capturé pour la Monstera).
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, mix, mixColor, ramp, softShadow, springAt } from '../lib/motion';
 import { Ico, Odometer, Paper, WordsIn } from '../components/kit';
 import { Plant } from '../components/Plant';
-import { SHOTS } from '../timeline';
+import { designDur } from '../timeline';
 
-const DUR = SHOTS.verify.dur;
+const DUR = designDur('verify'); // durée de conception (le plan est joué accéléré, voir timeline.ts)
 const CW = 960;
 const CH = 190;
 const CX = 540 - CW / 2;
@@ -22,7 +23,7 @@ const TAP = 58; // frame de l'appui
 const enterX = (f: number) => 1200 * (1 - ramp(f, -4, 14, EASE.snappy));
 
 export const Verify: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const float = springAt(f, 4, { damping: 14, stiffness: 120 });
   const ctrlY = (1 - float) * 200;
   const shadowE = mix(36, 14, float);
@@ -63,7 +64,7 @@ export const Verify: React.FC = () => {
     <AbsoluteFill style={{ transform: `translateX(${enterX(f)}px)` }}>
       <Paper light={{ x: 0.5, y: 0.35 }} />
       <div style={{ position: 'absolute', left: 60, right: 60, top: 290, opacity: 1 - lineOut }}>
-        <WordsIn words={['Terre', 'encore', '\n', { t: 'humide ?', italic: true, color: C.statusPostponed }]} start={4} each={4} size={112} lineHeight={1.0} />
+        <WordsIn words={['Terre', 'encore', '\n', { t: 'humide ?', italic: true, color: C.statusPostponed }]} start={0} each={4} size={112} lineHeight={1.0} />
       </div>
 
       {/* commande segmentée */}

@@ -15,19 +15,31 @@ export const BGM_OFFSET_S = BEAT_PHASE_S + 23 * (60 / BPM);
 
 const shot = (a: number, b: number) => ({ from: beatF(a), dur: beatF(b) - beatF(a), beatA: a, beatB: b });
 
+// Montage « rétention » : 84 temps (40,6 s). Accroche lisible dès l'image 0, marque en 4 temps,
+// un nouveau texte toutes les ~2 s, aucun plan au-delà de 6,3 s.
 export const SHOTS = {
-  opening: shot(0, 16), // accroche (0–8) + marque (8–16)
-  today: shot(16, 28),
-  verify: shot(28, 38),
-  names: shot(38, 50),
-  field: shot(50, 58),
-  list: shot(58, 64),
-  journal: shot(64, 80),
-  picker: shot(80, 95), // 7 fonctionnalités, 2 temps chacune
-  outro: shot(95, 107),
+  opening: shot(0, 12), // accroche (0–8) + marque (8–12)
+  today: shot(12, 20),
+  verify: shot(20, 29),
+  names: shot(29, 36), // pilules qui accélèrent
+  field: shot(36, 44),
+  list: shot(44, 49),
+  journal: shot(49, 62),
+  picker: shot(62, 74), // 6 fonctionnalités, 1,75 temps chacune
+  outro: shot(74, 84),
 } as const;
 
 export type ShotName = keyof typeof SHOTS;
+
+/**
+ * Plans accélérés : animés sur leur durée de conception (images), joués plus vite pour tenir dans leur place
+ * (voir lib/time.tsx). Les autres plans sont joués à vitesse 1.
+ */
+const DESIGN_DUR: Partial<Record<ShotName, number>> = { today: 174, verify: 146, list: 87, journal: 232 };
+export const designDur = (n: ShotName) => DESIGN_DUR[n] ?? SHOTS[n].dur;
+export const speedOf = (n: ShotName) => designDur(n) / SHOTS[n].dur;
+/** Image absolue de la vidéo pour une image de conception d'un plan. */
+export const at = (n: ShotName, designF: number) => SHOTS[n].from + designF / speedOf(n);
 
 export const TOTAL = SHOTS.outro.from + SHOTS.outro.dur;
 /** Le drop / l'arrivée de la goutte, relatif au début de l'ouverture. */

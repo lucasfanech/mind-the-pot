@@ -10,7 +10,7 @@ le brief de l'utilisateur fixe les contraintes, l'agent décide du reste et le c
 | Produit | Mind the Pot — compagnon d'entretien des plantes d'intérieur, Android, sans compte, données locales |
 | Promesse | « Une app pour te souvenir d'entretenir tes plantes » : un rappel calme par jour, un rythme qui s'adapte |
 | Public | utilisateurs TikTok / Instagram qui ont (ou ont tué) des plantes, 18–40 ans, francophones |
-| Format | vertical 1080×1920, 30 fps, ~51 s, français, texte à l'écran (pas de voix off) |
+| Format | vertical 1080×1920, 30 fps, 40,6 s, français, texte à l'écran (pas de voix off) |
 | Exigences de l'utilisateur | reprendre la DA de l'app ; présenter chaque fonctionnalité ; plantes dessinées en motion design ; **insister sur la prise en charge de X plantes** ; **journal photo : suivre la vie de la plante, une photo à chaque fois** ; s'inspirer du reel de référence |
 | Données | fictives : jeu d'exemples de l'app (« Explorer avec des exemples ») + 33 plantes inventées pour la liste de 42 ; prénom « Léa » ; photos du journal = illustrations générées |
 | Audio | BGM `bgm-tech-house.mp3` du skill (Mixkit, libre de droits) + SFX Freesound CC0 ; livré avec et sans musique |
@@ -51,12 +51,12 @@ La vidéo n'a pas pu être téléchargée (accès refusé) ; la légende décrit
 
 | Procédé | Dans la référence | Adaptation |
 |---|---|---|
-| Accroche agressive | typo cinétique dès la 1re seconde | « Ta plante a soif. » mot à mot en très grand, plante qui fane en direct |
+| Accroche agressive | typo cinétique dès la 1re seconde | « Ta plante a soif depuis N jours. » entier dès l'image 0, compteur qui roule, plante qui fane en direct |
 | Typographie cinétique | mots qui claquent, rythme serré | flou → net par mot (blur-slide), mot clé en italique corail, phrase à emplacement |
 | Appareil 3D fluide | téléphone qui tourne et glisse | téléphone Android en CSS 3D (épaisseur, reflets), poses par scène |
 | Flux d'UI | écrans qui s'enchaînent | vrais écrans capturés, défilement, zoom dans une photo, sélecteur de fonctionnalités |
 | SFX sur mesure | whoosh / impacts sur les coupes | whoosh, goutte, pop, impact au drop, riser + impact + scintillement en fin |
-| Durée ~18 s | — | non retenu : ~51 s pour présenter chaque fonctionnalité demandée |
+| Durée ~18 s | — | 40,6 s : le minimum pour montrer chaque fonctionnalité demandée sans plan qui traîne |
 
 Styleframe : sauté. La DA est imposée par l'app (tokens ci-dessus) et validée sur des images fixes de la
 bibliothèque de plantes (`out/qa/plantlab*.png`) et des captures réelles avant le montage.
@@ -66,7 +66,7 @@ bibliothèque de plantes (`out/qa/plantlab*.png`) et des captures réelles avant
 | Fonctionnalité | Carte / variante | Démo de référence lue |
 |---|---|---|
 | Accroche | `blur-slide` (mots) + plante qui fane (sur mesure) | — |
-| Marque | `brand-ink-open` (tracé de l'anneau au lieu de la mire, lettres pressées, sous-titre machine à écrire, tenue 1 s) | `demos/typography/brand-ink-open` (carte) |
+| Marque | `brand-ink-open` compressé en 4 temps (tracé de l'anneau, lettres pressées, promesse en blur-slide, tenue ≥ 1 s) | `demos/typography/brand-ink-open` (carte) |
 | Notification + Aujourd'hui | `radial-ripple-phone-chips` | `demos/effects/radial-ripple-phone-chips/RadialRipplePhoneChips.tsx` |
 | Vérifie la terre / rythme | `segmented-thumb-hero` + compteur odomètre | carte `segmented-thumb-hero` |
 | X plantes (noms) | `pill-slot-cycle` | `demos/typography/pill-slot-cycle/PillSlotCycle.tsx` |
@@ -80,16 +80,33 @@ bibliothèque de plantes (`out/qa/plantlab*.png`) et des captures réelles avant
 
 | # | Temps | Frames | Plan | Mouvement clé | Texte à l'écran |
 |---|---|---|---|---|---|
-| 1 | 0–8 | 0–116 | Accroche | Monstera géante qui fane, mots qui claquent, goutte qui tombe sur le temps 8 | « Ta plante a soif. » / « Et elle ne peut pas te le dire. » |
-| 2 | 8–16 | 116–232 | Marque | Drop : la plante reprend vie, l'anneau du logo se trace, lettres pressées, tenue 1 s | « Mind the Pot » / « Le compagnon calme de tes plantes » |
-| 3 | 16–28 | 232–406 | Notif + Aujourd'hui | Ondes concentriques, le téléphone monte en 3D, la vraie notification groupée tombe dessus, puces de part et d'autre | « Un seul rappel, *chaque matin.* » |
-| 4 | 28–38 | 406–552 | Vérifie la terre | Commande segmentée géante, tap sur « Encore humide », +4 j, rythme 13 j → 17 j | « Terre encore humide ? » / « Le rythme s'adapte tout seul. » |
-| 5 | 38–50 | 552–726 | X plantes (noms) | Phrase fixe, pilules qui roulent avec une plante dessinée par espèce | « N'oublie plus [ta Monstera…] » → « aucune plante. » |
-| 6 | 50–58 | 726–842 | X plantes (150) | Vague de 150 plantes qui poussent depuis le centre, odomètre 1 → 150 | « 150 plantes » / « Chacune à *son rythme.* » |
-| 7 | 58–64 | 842–929 | Mes plantes | Téléphone incliné, liste réelle de 42 plantes qui défile et freine | « 42 plantes, *rangées par pièce.* » |
-| 8 | 64–80 | 929–1161 | Journal photo | Vraie fiche → zoom dans la photo de mars → raccord exact sur la 1re carte de la frise → mars à aujourd'hui, freinage + poussée | « Une photo à chaque fois. » / « *Regarde-la grandir.* » |
-| 9 | 80–95 | 1161–1379 | Tout le reste | Sélecteur vertical aimanté, un arrêt tous les 2 temps, écran du téléphone synchronisé | Chaque soin son rythme, calendrier, suivi, 55 fiches, 12 guides, plant-sitter, mode sombre |
-| 10 | 95–107 | 1379–1553 | Fin | Les éléments de chaque plan volent autour du logo, tampon sur le temps 97, tenue ≥ 1 s, appel à l'action | « Mind the Pot » / « Plantes illimitées · Gratuit · Sans compte » / « Télécharge l'app · lien en bio » |
+| 1 | 0–8 | 0–116 | Accroche | Monstera déjà fanée à l'image 0 qui s'affaisse, compteur de jours qui roule 2 → 12, feuille qui tombe, goutte sur le temps 8 | « Ta plante a *soif* depuis 12 jours. » / « Et elle ne peut pas te le dire. » |
+| 2 | 8–12 | 116–174 | Marque | Drop : la plante reprend vie et se range en bas, l'anneau du logo se trace, lettres pressées, tenue 1,2 s, coupe franche | « Mind the Pot » / « L'app qui *s'en souvient* pour toi. » |
+| 3 | 12–20 | 174–290 | Notif + Aujourd'hui (×1,5) | Ondes concentriques, le téléphone déjà en route à la coupe, la vraie notification groupée tombe dessus, puces de part et d'autre | « Un seul rappel, *chaque matin.* » |
+| 4 | 20–29 | 290–421 | Vérifie la terre (×1,11) | Commande segmentée géante, tap sur « Encore humide », +4 j, rythme 13 j → 17 j | « Terre encore humide ? » / « Le rythme s'adapte tout seul. » |
+| 5 | 29–36 | 421–523 | X plantes (noms) | Phrase fixe, pilules qui accélèrent (1,25 → 0,5 temps), poussée lente sur la chute | « N'oublie plus [ta Monstera…] » → « aucune plante. » |
+| 6 | 36–44 | 523–639 | X plantes (150) | Vague de 150 plantes qui part dès la 1re image, odomètre 1 → 150 qui claque sur le temps 5 du plan | « 150 plantes » / « Chacune à *son rythme.* » |
+| 7 | 44–49 | 639–711 | Mes plantes (×1,21) | Téléphone incliné, liste réelle de 42 plantes qui défile et freine | « 42 plantes, *rangées par pièce.* » |
+| 8 | 49–62 | 711–900 | Journal photo (×1,23) | Vraie fiche → zoom dans la photo de mars → raccord exact sur la 1re carte de la frise → mars à aujourd'hui, freinage + poussée | « Une photo à chaque fois. » / « Regarde-la *grandir.* » |
+| 9 | 62–74 | 900–1074 | Tout le reste | Sélecteur vertical aimanté, un arrêt tous les 1,75 temps, écran du téléphone synchronisé, bascule en mode sombre | Chaque soin son rythme, calendrier, suivi, 55 fiches & 12 guides, plant-sitter, mode sombre |
+| 10 | 74–84 | 1074–1219 | Fin | Les éléments de chaque plan volent autour du logo, tampon sur le temps 76, appel à l'action à 3,1 s de la fin | « Mind the Pot » / « Plantes illimitées · Gratuit · Sans compte » / « Télécharge l'app · lien en bio » |
+
+(×n) : plan animé sur sa durée de conception puis joué n fois plus vite (`src/lib/time.tsx`, `designDur` /
+`speedOf` / `at` dans `timeline.ts`). Les bruitages de ces plans sont épinglés en images de conception et convertis par `at()`.
+
+### 3.1 Rétention (revue « marketing » de la v1 de 51,8 s)
+
+| Problème de la v1 | Correction |
+|---|---|
+| Image 0 : seulement « Ta », plante encore verte ; le texte complet à 0,6 s | Accroche entière dès l'image 0 (punch-in 1,1 → 1 en 9 f, pas de fondu depuis le vide), plante déjà fanée |
+| Rien ne bouge dans la 1re seconde à part les mots | Compteur « depuis N jours » qui roule dès l'image 1 et accélère : tension + question implicite jusqu'à la goutte |
+| Marque de 3,8 s entre 4 et 8 s, au pic d'abandon | Marque en 1,9 s (4 temps), promesse qui répond à l'accroche : « elle ne peut pas te le dire » → « l'app qui s'en souvient pour toi » |
+| 51,8 s, plans de 5,8 à 7,3 s | 40,6 s ; plus long plan 6,3 s (journal, le moment fort, où les cartes changent toutes les ~0,7 s) ; un texte nouveau toutes les ~2 s |
+| Coupes sur des images vides (entrées qui partent de zéro) | Entrées pré-lancées : chaque plan est déjà en mouvement à sa 1re image |
+| Rafales régulières (pilules, sélecteur) | Pilules qui accélèrent jusqu'à la chute ; sélecteur à 1,75 temps par arrêt, 6 arrêts (fiches et guides fusionnés) |
+| Tenue statique de 1,8 s sur « aucune plante. » | Tenue de 1,3 s avec poussée lente |
+| Appel à l'action 3,2 s avant la fin, après 1,7 s de logo | Appel à l'action 0,5 s après le tampon du logo, 2,7 s à l'écran |
+| Auto-revue du rendu : 1 image vide à la coupe Vérifier → Noms, « 1 plante » figé 0,6 s, crête à +1,9 dBFS sur le compteur 150 | Balayage sarcelle pré-lancé ; vague de plantes dès l'image 4 ; kick, montée et feuillage baissés (crête finale −2,1 dBFS) |
 
 Écarts assumés aux règles du skill : pas de styleframe HTML (DA imposée, voir §1.3) ; durée > 18 s de la
 référence ; pas d'atelier (workbench) ouvert car la session tourne dans un conteneur distant sans navigateur partagé.
@@ -123,7 +140,7 @@ npm run render:nobgm    # out/mind-the-pot-reel-sans-musique.mp4 (bruitages seul
 node scripts/stills.mjs qa 120 600 1500   # images de contrôle dans out/qa/
 ```
 
-- Format 1080 × 1920, 30 i/s, 1 553 frames (51,8 s). Les textes restent entre y = 250 et y = 1500 (zones sûres
+- Format 1080 × 1920, 30 i/s, 1 219 frames (40,6 s). Les textes restent entre y = 250 et y = 1500 (zones sûres
   TikTok / Reels), marges latérales ≥ 60 px.
 - `public/screens/` : vraies captures de l'app (rendu web d'une copie locale, données fictives : 42 plantes,
   journal de 6 photos injecté). La barre d'état est dessinée au-dessus d'une bande pleine, le contenu de la capture

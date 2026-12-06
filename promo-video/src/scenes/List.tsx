@@ -1,18 +1,19 @@
 // Plan 7 (scroll-brake-moves) : téléphone incliné, la vraie liste « Mes plantes » (42 plantes, 7 pièces)
 // défile vite puis freine et se pose sur la pièce « Cuisine ».
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C } from '../theme';
 import { EASE, bezier, mix, ramp, velocity } from '../lib/motion';
 import { Paper, Phone, Screen, WordsIn } from '../components/kit';
-import { SHOTS } from '../timeline';
+import { designDur } from '../timeline';
 
-const DUR = SHOTS.list.dur;
+const DUR = designDur('list'); // durée de conception (le plan est joué accéléré, voir timeline.ts)
 const BRAKE = bezier(0.08, 0.62, 0.16, 1); // départ très rapide, long freinage exponentiel
 const scrollAt = (f: number) => 1240 * ramp(f, 8, 62, BRAKE);
 
 export const List: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const enter = ramp(f, -4, 14, EASE.snappy); // pré-lancée : pas d'image vide à la coupe
   const scroll = scrollAt(f);
   const v = Math.abs(velocity(scrollAt, f));

@@ -1,7 +1,8 @@
 // Plan 10 (outro-group-photo-launch) : un élément de chaque plan vole vers le centre et entoure le logo,
 // le logo est tamponné sur le temps 96, mouvement de grue, lumière de scène, pollen qui monte, tenue finale.
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, bezier, clamp, hash01, mix, ramp, softShadow, springAt } from '../lib/motion';
 import { AppIcon, Ico, Notif, Odometer, Paper } from '../components/kit';
@@ -17,7 +18,7 @@ const WORD = 'Mind the Pot';
 type El = { cue: number; x: number; y: number; dx: number; dy: number; rot: number; node: React.ReactNode };
 
 export const Outro: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const crane = ramp(f, 0, 40, EASE.out);
   const slowPush = 0.035 * ramp(f, 36, DUR - 36, EASE.smooth);
   const back = ramp(f, STAMP - 2, 8, EASE.out); // les éléments reculent quand le logo arrive
@@ -45,9 +46,9 @@ export const Outro: React.FC = () => {
   const iconS = springAt(f, STAMP, { damping: 12, stiffness: 180 });
   const stampPunch = f >= STAMP ? 1 + 0.05 * (1 - ramp(f, STAMP, 10, EASE.out)) : 1;
   const stage = ramp(f, STAMP, 10, EASE.out) * (1 - 0.4 * ramp(f, STAMP + 12, 20, EASE.smooth));
-  const tagIn = ramp(f, STAMP + 34, 14, EASE.out);
-  const rule = ramp(f, STAMP + 30, 12, EASE.out);
-  const cta = springAt(f, STAMP + 50, { damping: 13, stiffness: 170 });
+  const tagIn = ramp(f, STAMP + 22, 12, EASE.out);
+  const rule = ramp(f, STAMP + 18, 12, EASE.out);
+  const cta = springAt(f, STAMP + 34, { damping: 13, stiffness: 170 }); // appel à l'action tôt : ≥ 2,5 s à l'écran
 
   return (
     <AbsoluteFill>

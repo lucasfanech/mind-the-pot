@@ -1,7 +1,8 @@
 // Montage complet : chaque plan dans sa Sequence, calée sur la grille du morceau (timeline.ts).
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
-import { SHOTS, TOTAL, BGM_OFFSET_S } from './timeline';
+import { SHOTS, TOTAL, BGM_OFFSET_S, speedOf } from './timeline';
+import { SceneSpeed } from './lib/time';
 import { SFX, OUTPUT_AUDIO_OFFSET_F } from './sfx';
 import { Opening } from './scenes/Opening';
 import { Today } from './scenes/Today';
@@ -35,7 +36,9 @@ export const Main: React.FC<MainProps> = ({ bgm }) => {
   <AbsoluteFill style={{ background: C.background }}>
     {SCENES.map(([name, Comp]) => (
       <Sequence key={name} from={SHOTS[name].from} durationInFrames={SHOTS[name].dur} name={name}>
-        <Comp />
+        <SceneSpeed speed={speedOf(name)}>
+          <Comp />
+        </SceneSpeed>
       </Sequence>
     ))}
     {bgm && (

@@ -1,12 +1,13 @@
 // Plan 6 (radial-wave + odomètre continu de list-stack-press) : une plante au centre, puis une vague de
 // 150 plantes qui poussent depuis elle ; le compteur roule de 1 à 150 au rythme de la vague.
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill } from 'remotion';
+import { useSceneFrame } from '../lib/time';
 import { C, FONT } from '../theme';
 import { EASE, clamp, hash01, ramp } from '../lib/motion';
 import { Odometer, Paper, WordsIn } from '../components/kit';
 import { Plant, type Species } from '../components/Plant';
-import { SHOTS } from '../timeline';
+import { BEAT, SHOTS } from '../timeline';
 
 const DUR = SHOTS.field.dur;
 const COLS = 15;
@@ -19,9 +20,11 @@ const CR = 4; // rangée de la source
 const MAXD = Math.hypot(7, 5.5);
 const SP: Species[] = ['monstera', 'snake', 'pilea', 'fern', 'cactus', 'pothos', 'calathea'];
 
-const WAVE0 = 14; // fin de la première plante
-const WAVE_SPAN = 56; // durée de propagation
+const WAVE0 = 4; // la vague part presque tout de suite (pas de plan vide à « 1 plante »)
 const TRAVEL = 16; // pousse de chaque plante
+/** Le compteur claque sur 150 sur le temps 5 du plan. */
+export const FIELD_LAND = Math.round(5 * BEAT);
+const WAVE_SPAN = FIELD_LAND - WAVE0 - TRAVEL; // durée de propagation (53 f)
 
 const startOf = (c: number, r: number) => {
   if (c === CC && r === CR) return -8; // la première plante est déjà en train de pousser à l'image 0
@@ -35,7 +38,7 @@ const PLANTS = Array.from({ length: COLS * ROWS }, (_, i) => {
   return { c, r, i, start: startOf(c, r), sp: SP[Math.floor(hash01(i * 7.7 + 1) * SP.length)], g: 0.65 + hash01(i * 3.1) * 0.35 };
 });
 const ORDER = [...PLANTS].sort((a, b) => a.start - b.start);
-const LAND = WAVE0 + WAVE_SPAN + TRAVEL; // ≈ 86 f : compteur à 150
+const LAND = FIELD_LAND;
 
 /** Nombre de plantes apparues (continu) : chaque plante compte quand sa pousse est à moitié. */
 const countAt = (f: number) => {
@@ -45,7 +48,7 @@ const countAt = (f: number) => {
 };
 
 export const Field: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useSceneFrame();
   const count = Math.max(1, Math.min(150, countAt(f)));
   const vel = Math.abs(countAt(f + 0.5) - countAt(f - 0.5));
   const landed = f >= LAND - 2;
@@ -64,7 +67,7 @@ export const Field: React.FC = () => {
         <span style={{ fontFamily: FONT.serif, fontWeight: 600, fontSize: 110, color: C.onSurface, marginBottom: 26, letterSpacing: '-0.02em' }}>{Math.round(count) >= 2 ? 'plantes' : 'plante'}</span>
       </div>
       <div style={{ position: 'absolute', left: 60, right: 60, top: 540 }}>
-        <WordsIn words={['Chacune', 'à', { t: 'son', italic: true, color: C.accent }, { t: 'rythme.', italic: true, color: C.accent }]} start={LAND + 2} each={4} size={76} color={C.onSurfaceVariant} />
+        <WordsIn words={['Chacune', 'à', { t: 'son', italic: true, color: C.accent }, { t: 'rythme.', italic: true, color: C.accent }]} start={LAND - 8} each={3} size={76} color={C.onSurfaceVariant} />
       </div>
       {/* champ de plantes */}
       <div style={{ position: 'absolute', left: 20, top: TOP, width: 1040, height: CELL_H * ROWS, transform: `scale(${push})`, transformOrigin: `${CC * CELL_W + CELL_W / 2}px ${CR * CELL_H}px` }}>
