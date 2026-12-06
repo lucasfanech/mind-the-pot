@@ -6,7 +6,8 @@ import { popFrameOf } from './scenes/Journal';
 
 export type Sfx = { from: number; src: string; volume: number; dur?: number; note: string };
 
-/** Retard de la piste audio du MP4 (priming AAC), mesuré par corrélation croisée sur ce pipeline (voir DESIGN.md). */
+/** Retard de la piste audio du MP4 (priming AAC, 2048 échantillons à 48 kHz). Mesuré le 2026-12-06 par corrélation
+ * croisée de 7 sons dans le rendu (Remotion 4.0.484, h264 + AAC 48 kHz, MP4) : +1,27 à +1,29 f. */
 export const OUTPUT_AUDIO_OFFSET_F = 1.28;
 
 const PEAK_F: Record<string, number> = Object.fromEntries(
@@ -65,7 +66,7 @@ export const SFX: Sfx[] = [
   pin(S.field.from + 8, F.leaves, 0.3, 'la première plante pousse', 24),
   pin(S.field.from + 50, F.leaves, 0.34, 'la vague de plantes', 30),
   pin(S.field.from + 86, F.riser, 0.42, 'montée vers 150', 72),
-  pin(S.field.from + 86, F.kick, 0.5, 'compteur claque sur 150', 12),
+  pin(S.field.from + 86, F.kick, 0.42, 'compteur claque sur 150', 12),
   // 6. Liste : le téléphone entre par la droite.
   pin(S.list.from + 7, F.passBy, 0.34, 'téléphone entre', 24),
   // 7. Journal : le téléphone monte, la photo est « prise », une photo à chaque fois sur la frise.
@@ -81,7 +82,7 @@ export const SFX: Sfx[] = [
   pin(S.picker.from + PICKER.S0 + 5 * PICKER.STEP + 6, F.swish, 0.3, 'balayage mode sombre', 12),
   // 9. Outro : montée → tampon du logo → scintillement (riser → impact → sparkle).
   pin(S.outro.from + 9, F.passBy, 0.3, 'les éléments volent vers le centre', 24),
-  pin(S.outro.from + Math.round(2 * BEAT), F.riser, 0.4, 'montée vers le tampon', 72),
-  pin(S.outro.from + Math.round(2 * BEAT), F.thump, 0.62, 'tampon du logo', 45),
+  pin(S.outro.from + Math.round(2 * BEAT), F.riser, 0.32, 'montée vers le tampon', 72),
+  pin(S.outro.from + Math.round(2 * BEAT), F.thump, 0.46, 'tampon du logo', 45),
   pin(S.outro.from + Math.round(2 * BEAT) + 16, F.twinkle, 0.42, 'la feuille du logo pousse', 75),
 ];

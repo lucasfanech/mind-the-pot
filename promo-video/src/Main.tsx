@@ -2,7 +2,7 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { SHOTS, TOTAL, BGM_OFFSET_S } from './timeline';
-import { SFX } from './sfx';
+import { SFX, OUTPUT_AUDIO_OFFSET_F } from './sfx';
 import { Opening } from './scenes/Opening';
 import { Today } from './scenes/Today';
 import { Verify } from './scenes/Verify';
@@ -41,7 +41,8 @@ export const Main: React.FC<MainProps> = ({ bgm }) => {
     {bgm && (
       <Audio
         src={staticFile('audio/bgm-tech-house.mp3')}
-        trimBefore={Math.round(BGM_OFFSET_S * 30)}
+        // + retard de sortie : la piste du MP4 arrive 1,28 f en retard, on avance la musique d'autant (drop sur la frame 116).
+        trimBefore={Math.round(BGM_OFFSET_S * 30 + OUTPUT_AUDIO_OFFSET_F)}
         volume={(f) => interpolate(f, [0, 6, TOTAL - 50, TOTAL - 4], [0, 0.62, 0.62, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
       />
     )}
