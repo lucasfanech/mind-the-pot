@@ -3,8 +3,9 @@
 // image de présentation 1024x500 et icône 512, dans le style de l'app (« Botanical Calm » :
 // parchemin, sarcelle, Fraunces / Commissioner / Red Hat Mono, icônes MaterialCommunityIcons).
 //
-//   node store/render-mockups.mjs [store/mockups.config.json] [filtre]
-//     filtre : "phone-fr", "tablet-en", "feature-it", "icon" pour ne rendre qu'une partie
+//   node store/render-mockups.mjs [store/mockups.config.json] [filtre] [écran]
+//     filtre : "phone-fr", "tablet-en", "feature-it", "icon" pour ne rendre qu'une partie ("all" : tout)
+//     écran : clé d'un écran ("check") pour ne refaire que lui, sans image de présentation ni icône
 //
 // Entrées : captures brutes store/raw/<phone|tablet>/<langue>/<fichier> (voir store/capture.sh).
 // Sorties : store/play/<langue>/{phone,tablet}/<n>-<clé>.jpg, store/play/<langue>/feature-graphic.jpg,
@@ -15,7 +16,8 @@ import { dirname, join, resolve } from 'node:path';
 
 const cwd = process.cwd();
 const cfgPath = resolve(cwd, process.argv[2] || 'store/mockups.config.json');
-const only = process.argv[3];
+const only = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3] : undefined;
+const onlyScreen = process.argv[4];
 const C = JSON.parse(readFileSync(cfgPath, 'utf8'));
 const P = (p) => resolve(cwd, p);
 const url = (p) => 'file://' + P(p);
@@ -75,14 +77,17 @@ const arc = (cx, cy, r, color, width, opacity) => `
 
 function chipHtml(chip, v, s) {
   const pos = chip.side === 'left' ? `left:${Math.round(48 * s)}px` : `right:${Math.round(48 * s)}px`;
-  return `<div class="chip" style="${pos};top:${Math.round(chip.y * s)}px">
+  // `gap: n` : pastille centrée sur la n-ième bande vide gardée d'un écran resserré (voir `compact`).
+  const at = chip.gap !== undefined ? `top:0px" data-gap="${chip.gap}` : `top:${Math.round(chip.y * s)}px`;
+  return `<div class="chip" style="${pos};${at}">
     <div class="ic">${glyph(chip.icon)}</div>
     <div class="ct"><div class="cx">${esc(chip.text)}</div>${chip.sub ? `<div class="cs">${esc(chip.sub)}</div>` : ''}</div>
   </div>`;
 }
 
 function screenHtml(dev, lang, screen, index) {
-  const d = DEVICES[dev];
+  // `compact[appareil].device` : cadre propre à cet écran (ex. tablette plus large une fois resserrée).
+  const d = { ...DEVICES[dev], ...screen.compact?.[dev]?.device };
   const s = d.scale;
   const v = VARIANTS[screen.variant || 'light'];
   const copy = C.copy[lang]?.[screen.key];
@@ -97,6 +102,8 @@ function screenHtml(dev, lang, screen, index) {
   const titlePx = Math.round(Math.min(92, (92 * 17.5) / Math.max(17.5, longest)) * s);
   // Position d'une pastille : `screens[].chips[i]` ; surcharges par appareil (`chips[i].tablet`) et,
   // pour une langue dont la mise en page décale l'écran, `copy[langue][écran].chips[i].phone`.
+  // `screens[].compact[appareil]` : voir compactScript().
+  const compact = screen.compact?.[dev];
   const chips = (copy.chips || [])
     .map((c, i) => {
       const base = screen.chips?.[i] || {};
@@ -143,7 +150,103 @@ function screenHtml(dev, lang, screen, index) {
   <div class="cap">
     <div class="eyebrow"><span class="num">${String(index + 1).padStart(2, '0')}</span><span>${esc(copy.eyebrow)}</span></div>
     <h1>${esc(l1)}${l2 ? `<em>${esc(l2)}</em>` : ''}</h1>
-  </div>`;
+  </div>${
+    compact
+      ? compactScript({
+          src: img,
+          // "visible" : juste ce que le cadre montre (le téléphone déborde en bas du visuel).
+          target: compact.height === 'visible' ? Math.round(((d.h - d.top - d.bezel) * d.captureW) / innerW) : compact.height,
+          minRun: compact.minRun ?? 160,
+          minKeep: compact.minKeep ?? 96,
+          k: innerW / d.captureW,
+          crop: d.crop,
+          innerH,
+          top: d.top,
+          bezel: d.bezel,
+          frame: compact.frame,
+        })
+      : ''
+  }`;
+}
+
+/**
+ * Écran resserré : certains écrans centrent peu de contenu, ce qui laisse de grandes bandes vides sur
+ * un écran haut. Le script repère les bandes de fond uni (toute la largeur) d'au moins `minRun` px et les
+ * raccourcit à parts égales, jamais sous `minKeep` px, jusqu'à la hauteur `target` (px de capture) :
+ * c'est l'écran tel qu'il s'affiche sur un appareil plus court (contenu centré, boutons en bas).
+ * `frame: "bottom" | "center"` raccourcit aussi le cadre (tablette, entièrement visible) en gardant son bas
+ * en place, ou en le centrant entre le titre et le bas du visuel.
+ * Les pastilles `gap: n` sont centrées sur la n-ième bande gardée.
+ */
+function compactScript(P) {
+  return `<script>
+  (async () => {
+    const P = ${JSON.stringify(P)};
+    const img = new Image();
+    img.src = P.src;
+    await img.decode();
+    await document.fonts.ready;
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const src = document.createElement('canvas');
+    src.width = w; src.height = h;
+    const g = src.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data;
+    const empty = (y) => {
+      const r = (y * w + 4) * 4;
+      for (let x = 0; x < w; x += 3) {
+        const i = (y * w + x) * 4;
+        if (Math.abs(px[i] - px[r]) > 6 || Math.abs(px[i + 1] - px[r + 1]) > 6 || Math.abs(px[i + 2] - px[r + 2]) > 6) return false;
+      }
+      return true;
+    };
+    // Bandes vides intérieures (celle qui touche le bas de la capture n'est pas comptée).
+    const runs = [];
+    for (let y = 0, start = -1; y < h; y++) {
+      const e = empty(y);
+      if (e && start < 0) start = y;
+      if (!e && start >= 0) { if (y - start >= P.minRun) runs.push({ start, len: y - start }); start = -1; }
+    }
+    const room = runs.reduce((t, r) => t + r.len - P.minKeep, 0);
+    const ratio = room > 0 ? Math.min(1, Math.max(0, h - P.target) / room) : 0;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h - runs.reduce((t, r) => t + (r.cut = Math.round((r.len - P.minKeep) * ratio)), 0);
+    const o = out.getContext('2d');
+    const centers = [];
+    let sy = 0, dy = 0;
+    for (const r of runs) {
+      const from = r.start + Math.round((r.len - r.cut) / 2);
+      centers.push(dy + (r.start - sy) + (r.len - r.cut) / 2);
+      o.drawImage(src, 0, sy, w, from - sy, 0, dy, w, from - sy);
+      dy += from - sy;
+      sy = from + r.cut;
+    }
+    o.drawImage(src, 0, sy, w, h - sy, 0, dy, w, h - sy);
+    const screen = document.querySelector('.screen');
+    const frame = document.querySelector('.frame');
+    screen.style.backgroundImage = 'none';
+    out.style.cssText = 'display:block;width:100%';
+    screen.appendChild(out);
+    let top = P.top;
+    if (P.frame === 'bottom' || P.frame === 'center') {
+      const innerH = Math.round((out.height - P.crop) * P.k);
+      if (P.frame === 'bottom') top += P.innerH - innerH;
+      else {
+        // Centré entre le bas du titre et le bas du visuel.
+        const cap = document.querySelector('.cap').getBoundingClientRect().bottom;
+        top = Math.round(cap + (document.body.clientHeight - cap - innerH - 2 * P.bezel) / 2);
+      }
+      screen.style.height = innerH + 'px';
+      frame.style.top = top + 'px';
+    }
+    for (const chip of document.querySelectorAll('.chip[data-gap]')) {
+      const c = centers[+chip.dataset.gap];
+      if (c !== undefined) chip.style.top = Math.round(top + P.bezel + c * P.k - chip.offsetHeight / 2) + 'px';
+    }
+    document.body.dataset.compact = JSON.stringify({ runs, height: out.height, centers });
+  })();
+  </script>`;
 }
 
 function featureHtml(lang) {
@@ -212,6 +315,7 @@ for (const lang of C.languages) {
   for (const dev of C.devicesToRender) {
     if (only && only !== `${dev}-${lang}`) continue;
     C.screens.forEach((screen, i) => {
+      if (onlyScreen && screen.key !== onlyScreen) return;
       if (!existsSync(P(`${RAW}/${dev}/${lang}/${screen.file}`))) {
         console.warn(`capture absente : ${RAW}/${dev}/${lang}/${screen.file}`);
         return;
@@ -221,12 +325,12 @@ for (const lang of C.languages) {
       n++;
     });
   }
-  if ((!only || only === `feature-${lang}`) && existsSync(P(`${RAW}/phone/${lang}/${C.feature.screen}`))) {
+  if (!onlyScreen && (!only || only === `feature-${lang}`) && existsSync(P(`${RAW}/phone/${lang}/${C.feature.screen}`))) {
     toJpeg(shoot(featureHtml(lang), `feature-${lang}`, 1024, 500), join(OUT, lang, 'feature-graphic.jpg'));
     n++;
   }
 }
-if (!only || only === 'icon') {
+if (!onlyScreen && (!only || only === 'icon')) {
   // Icône Play : carré plein (Google arrondit lui-même), PNG sans transparence.
   const out = join(OUT, 'icon-512.png');
   mkdirSync(OUT, { recursive: true });

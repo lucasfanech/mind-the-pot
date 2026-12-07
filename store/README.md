@@ -61,3 +61,10 @@ Les textes des visuels se changent dans `mockups.config.json`, pas dans le scrip
   langue peut avoir sa propre position : `copy.<langue>.<écran>.chips[i].phone: { y }`.
 - Placer les pastilles sur une zone vide de l'écran (illustration, marge, section peu importante), jamais à
   travers un nom ou un bouton.
+- Écran qui centre peu de contenu (grandes bandes vides sur un écran haut, ex. `check`) :
+  `screens[].compact.<appareil>` resserre ces bandes à parts égales, comme sur un appareil plus court.
+  `height` = hauteur visée en px de capture (`"visible"` : juste ce que montre le cadre du téléphone),
+  `frame: "center"` raccourcit aussi le cadre de la tablette et le centre sous le titre, `device` change la
+  taille du cadre pour cet écran. Une pastille avec `gap: n` se centre sur la n-ième bande vide gardée,
+  quelle que soit la langue.
+- Ne refaire qu'un écran dans toutes les langues : `node store/render-mockups.mjs store/mockups.config.json all check`.

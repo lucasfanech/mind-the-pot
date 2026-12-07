@@ -1,0 +1,356 @@
+{
+  "name": "Mind the Pot",
+  "slug": "mind-the-pot",
+  "host": "mindthepot.alpinecode.tech",
+  "out": "site",
+  "package": "com.mindthepot.app",
+  "publisher": "Alpine Code Labs",
+  "year": 2026,
+  "contactEmail": "fanech.lucas@gmail.com",
+  "privacyPolicy": "https://sites.google.com/view/mind-the-pot-privacy",
+  "rating": "PEGI 3",
+  "admobPublisherIds": [
+    "pub-3147810181691109"
+  ],
+  "appAdsExtraLines": [],
+  "compatibilityDate": "2026-11-07",
+  "defaultLanguage": "fr",
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "it",
+    "de",
+    "pt"
+  ],
+  "theme": {
+    "ink": "#1B1C1A",
+    "bg1": "#0E524D",
+    "bg2": "#003B37",
+    "bg3": "#002A27",
+    "glow": "#1B5E5A",
+    "accent": "#93D2CC"
+  },
+  "fonts": {
+    "display": "node_modules/@expo-google-fonts/fraunces/600SemiBold/Fraunces_600SemiBold.ttf",
+    "body": "node_modules/@expo-google-fonts/commissioner/500Medium/Commissioner_500Medium.ttf",
+    "bodyBold": "node_modules/@expo-google-fonts/commissioner/700Bold/Commissioner_700Bold.ttf"
+  },
+  "images": {
+    "icon": "store/play/icon-512.png",
+    "hero": "store/raw/phone/{lang}/1-today.jpg",
+    "shots": [
+      "store/play/{lang}/phone/1-today.jpg",
+      "store/play/{lang}/phone/2-check.jpg",
+      "store/play/{lang}/phone/3-plant.jpg",
+      "store/play/{lang}/phone/4-species.jpg",
+      "store/play/{lang}/phone/5-calendar.jpg",
+      "store/play/{lang}/phone/6-stats.jpg",
+      "store/play/{lang}/phone/7-guides.jpg",
+      "store/play/{lang}/phone/8-sitter.jpg"
+    ],
+    "og": "store/play/{lang}/feature-graphic.jpg"
+  },
+  "texts": {
+    "fr": {
+      "title": "Mind the Pot — Arrose au bon moment, sans y penser",
+      "description": "Arrose au bon moment : un rappel le matin et un rythme qui apprend de ta terre.",
+      "tagline": "Arrose au bon moment : un rappel le matin et un rythme qui apprend de ta terre.",
+      "langLabel": "Langue",
+      "free": "Gratuit",
+      "badgeAlt": "Disponible sur Google Play",
+      "shotsTitle": "L'appli en images",
+      "shotsLabel": "Captures d'écran",
+      "featTitle": "Dans l'appli",
+      "finalTitle": "Prêt à l'essayer ?",
+      "privacy": "Politique de confidentialité",
+      "contact": "Contact :",
+      "notFound": "Page introuvable",
+      "home": "Accueil",
+      "features": [
+        [
+          "💧",
+          "Vérifie la terre, pas le calendrier",
+          "Terre sèche ? Tu arroses. Encore humide ? Un tap reporte l'arrosage et le rythme s'allonge tout seul, en tenant compte des saisons."
+        ],
+        [
+          "🔔",
+          "Une seule notification par jour",
+          "Une notification groupée le matin, à l'heure que tu choisis, pour toutes tes plantes. Un rappel du soir facultatif s'il reste un soin."
+        ],
+        [
+          "🌿",
+          "7 soins, chacun son rythme",
+          "Arrosage, engrais, brumisation, rotation, taille, rempotage et récolte. L'engrais se met en pause l'hiver, les récoltes suivent leur saison."
+        ],
+        [
+          "📚",
+          "55 fiches de soin, hors ligne",
+          "Lumière, humidité, toxicité pour les chats et les chiens, calendrier de semis et de récolte. Une plante absente ? La recherche en ligne interroge Trefle."
+        ],
+        [
+          "📖",
+          "12 guides pas à pas",
+          "Savoir si la terre est sèche, bien arroser, rempoter, bouturer, partir en vacances… Des gestes simples, consultables hors ligne."
+        ],
+        [
+          "📅",
+          "Calendrier, suivi et journal photo",
+          "Vue mois et semaine, soins des 30 derniers jours, arrosages évités, journal photo et historique daté de chaque plante."
+        ]
+      ],
+      "note": "Mind the Pot est gratuite et contient des publicités : une bannière discrète dans trois écrans de lecture et, de temps en temps, une vidéo (3 par jour au maximum, jamais pendant un soin). L'abonnement facultatif Mind the Pot+ les retire toutes. Sans compte, en français, anglais, espagnol, italien, allemand et portugais.",
+      "footerNote": "Données botaniques en ligne : Trefle (trefle.io), licence CC BY 4.0."
+    },
+    "en": {
+      "title": "Mind the Pot — Water at the right time, without thinking",
+      "description": "Water at the right time: one morning reminder, a rhythm that learns your soil.",
+      "tagline": "Water at the right time: one morning reminder, a rhythm that learns your soil.",
+      "langLabel": "Language",
+      "free": "Free",
+      "badgeAlt": "Get it on Google Play",
+      "shotsTitle": "The app in pictures",
+      "shotsLabel": "Screenshots",
+      "featTitle": "In the app",
+      "finalTitle": "Ready to try it?",
+      "privacy": "Privacy policy",
+      "contact": "Contact:",
+      "notFound": "Page not found",
+      "home": "Home",
+      "features": [
+        [
+          "💧",
+          "Check the soil, not the calendar",
+          "Dry soil? Water. Still moist? One tap pushes watering back and the rhythm stretches on its own, following the seasons."
+        ],
+        [
+          "🔔",
+          "One notification a day",
+          "A single grouped notification in the morning, at the time you choose, for all your plants. An optional evening reminder if something is left."
+        ],
+        [
+          "🌿",
+          "7 kinds of care, each on its own rhythm",
+          "Watering, fertilizer, misting, rotating, pruning, repotting and harvest. Fertilizer pauses in winter, harvests follow their season."
+        ],
+        [
+          "📚",
+          "55 care sheets, offline",
+          "Light, humidity, toxicity for cats and dogs, sowing and harvest calendar. A plant is missing? Online search looks it up in Trefle."
+        ],
+        [
+          "📖",
+          "12 step-by-step guides",
+          "Telling if the soil is dry, watering well, repotting, taking cuttings, going on holiday… Simple gestures, available offline."
+        ],
+        [
+          "📅",
+          "Calendar, history and photo journal",
+          "Month and week views, care over the last 30 days, waterings avoided, a photo journal and a dated history for every plant."
+        ]
+      ],
+      "note": "Mind the Pot is free and contains ads: a discreet banner on three reading screens and, now and then, a video (3 a day at most, never during a care task). The optional Mind the Pot+ subscription removes them all. No account, in English, French, Spanish, Italian, German and Portuguese.",
+      "footerNote": "Online botanical data: Trefle (trefle.io), CC BY 4.0 license."
+    },
+    "es": {
+      "title": "Mind the Pot — Riega en el momento justo, sin pensarlo",
+      "description": "Riega en el momento justo: un aviso cada mañana y un ritmo que aprende.",
+      "tagline": "Riega en el momento justo: un aviso cada mañana y un ritmo que aprende.",
+      "langLabel": "Idioma",
+      "free": "Gratis",
+      "badgeAlt": "Disponible en Google Play",
+      "shotsTitle": "La app en imágenes",
+      "shotsLabel": "Capturas de pantalla",
+      "featTitle": "En la app",
+      "finalTitle": "¿Listo para probarla?",
+      "privacy": "Política de privacidad",
+      "contact": "Contacto:",
+      "notFound": "Página no encontrada",
+      "home": "Inicio",
+      "features": [
+        [
+          "💧",
+          "Comprueba la tierra, no el calendario",
+          "¿Tierra seca? Riegas. ¿Todavía húmeda? Con un toque aplazas el riego y el ritmo se alarga solo, según la estación."
+        ],
+        [
+          "🔔",
+          "Una sola notificación al día",
+          "Una notificación agrupada por la mañana, a la hora que elijas, para todas tus plantas. Un recordatorio opcional por la noche si queda algo."
+        ],
+        [
+          "🌿",
+          "7 cuidados, cada uno con su ritmo",
+          "Riego, abono, pulverización, rotación, poda, trasplante y cosecha. El abono se pausa en invierno y las cosechas siguen su temporada."
+        ],
+        [
+          "📚",
+          "55 fichas de cuidado, sin conexión",
+          "Luz, humedad, toxicidad para gatos y perros, calendario de siembra y cosecha. ¿Falta tu planta? La búsqueda en línea consulta Trefle."
+        ],
+        [
+          "📖",
+          "12 guías paso a paso",
+          "Saber si la tierra está seca, regar bien, trasplantar, hacer esquejes, irte de vacaciones… Gestos sencillos, sin conexión."
+        ],
+        [
+          "📅",
+          "Calendario, historial y diario de fotos",
+          "Vista mensual y semanal, cuidados de los últimos 30 días, riegos evitados, diario de fotos e historial con fechas de cada planta."
+        ]
+      ],
+      "note": "Mind the Pot es gratuita y contiene anuncios: un banner discreto en tres pantallas de lectura y, de vez en cuando, un vídeo (3 al día como máximo, nunca durante un cuidado). La suscripción opcional Mind the Pot+ los elimina todos. Sin cuenta, en español, inglés, francés, italiano, alemán y portugués.",
+      "footerNote": "Datos botánicos en línea: Trefle (trefle.io), licencia CC BY 4.0."
+    },
+    "it": {
+      "title": "Mind the Pot — Annaffia al momento giusto, senza pensarci",
+      "description": "Annaffia al momento giusto: un promemoria al mattino e un ritmo che impara.",
+      "tagline": "Annaffia al momento giusto: un promemoria al mattino e un ritmo che impara.",
+      "langLabel": "Lingua",
+      "free": "Gratis",
+      "badgeAlt": "Disponibile su Google Play",
+      "shotsTitle": "L'app in immagini",
+      "shotsLabel": "Screenshot",
+      "featTitle": "Nell'app",
+      "finalTitle": "Pronto a provarla?",
+      "privacy": "Informativa sulla privacy",
+      "contact": "Contatto:",
+      "notFound": "Pagina non trovata",
+      "home": "Home",
+      "features": [
+        [
+          "💧",
+          "Controlla il terriccio, non il calendario",
+          "Terriccio asciutto? Annaffi. Ancora umido? Con un tocco rimandi e il ritmo si allunga da solo, seguendo le stagioni."
+        ],
+        [
+          "🔔",
+          "Una sola notifica al giorno",
+          "Una notifica raggruppata al mattino, all'ora che scegli, per tutte le tue piante. Un promemoria serale facoltativo se resta qualcosa."
+        ],
+        [
+          "🌿",
+          "7 cure, ognuna con il suo ritmo",
+          "Annaffiatura, concime, nebulizzazione, rotazione, potatura, rinvaso e raccolto. Il concime va in pausa d'inverno, i raccolti seguono la stagione."
+        ],
+        [
+          "📚",
+          "55 schede di cura, offline",
+          "Luce, umidità, tossicità per cani e gatti, calendario di semina e raccolta. Manca una pianta? La ricerca online la cerca in Trefle."
+        ],
+        [
+          "📖",
+          "12 guide passo passo",
+          "Capire se il terriccio è asciutto, annaffiare bene, rinvasare, fare talee, partire in vacanza… Gesti semplici, consultabili offline."
+        ],
+        [
+          "📅",
+          "Calendario, storico e diario fotografico",
+          "Vista mensile e settimanale, cure degli ultimi 30 giorni, annaffiature evitate, diario fotografico e cronologia datata di ogni pianta."
+        ]
+      ],
+      "note": "Mind the Pot è gratuita e contiene annunci: un banner discreto in tre schermate di lettura e, ogni tanto, un video (al massimo 3 al giorno, mai durante una cura). L'abbonamento facoltativo Mind the Pot+ li rimuove tutti. Senza account, in italiano, inglese, francese, spagnolo, tedesco e portoghese.",
+      "footerNote": "Dati botanici online: Trefle (trefle.io), licenza CC BY 4.0."
+    },
+    "de": {
+      "title": "Mind the Pot — Zur richtigen Zeit gießen, ohne daran zu denken",
+      "description": "Zur richtigen Zeit gießen: eine Erinnerung am Morgen, ein Rhythmus, der lernt.",
+      "tagline": "Zur richtigen Zeit gießen: eine Erinnerung am Morgen, ein Rhythmus, der lernt.",
+      "langLabel": "Sprache",
+      "free": "Kostenlos",
+      "badgeAlt": "Jetzt bei Google Play",
+      "shotsTitle": "Die App in Bildern",
+      "shotsLabel": "Screenshots",
+      "featTitle": "In der App",
+      "finalTitle": "Bereit zum Ausprobieren?",
+      "privacy": "Datenschutzerklärung",
+      "contact": "Kontakt:",
+      "notFound": "Seite nicht gefunden",
+      "home": "Startseite",
+      "features": [
+        [
+          "💧",
+          "Prüf die Erde, nicht den Kalender",
+          "Erde trocken? Gießen. Noch feucht? Ein Tipp verschiebt das Gießen und der Rhythmus verlängert sich von selbst, passend zur Jahreszeit."
+        ],
+        [
+          "🔔",
+          "Nur eine Benachrichtigung am Tag",
+          "Eine gebündelte Benachrichtigung am Morgen, zur Uhrzeit deiner Wahl, für alle Pflanzen. Optional abends, wenn noch etwas offen ist."
+        ],
+        [
+          "🌿",
+          "7 Pflegearten, jede im eigenen Rhythmus",
+          "Gießen, Düngen, Besprühen, Drehen, Schneiden, Umtopfen und Ernten. Der Dünger pausiert im Winter, die Ernte folgt der Saison."
+        ],
+        [
+          "📚",
+          "55 Pflegesteckbriefe, offline",
+          "Licht, Luftfeuchtigkeit, Giftigkeit für Katzen und Hunde, Aussaat- und Erntekalender. Eine Pflanze fehlt? Die Online-Suche fragt Trefle."
+        ],
+        [
+          "📖",
+          "12 Schritt-für-Schritt-Anleitungen",
+          "Erkennen, ob die Erde trocken ist, richtig gießen, umtopfen, Stecklinge ziehen, in den Urlaub fahren … Einfache Handgriffe, auch offline."
+        ],
+        [
+          "📅",
+          "Kalender, Verlauf und Fototagebuch",
+          "Monats- und Wochenansicht, Pflege der letzten 30 Tage, eingesparte Gießgänge, Fototagebuch und datierter Verlauf für jede Pflanze."
+        ]
+      ],
+      "note": "Mind the Pot ist kostenlos und enthält Werbung: ein dezentes Banner auf drei Lese-Bildschirmen und ab und zu ein Video (höchstens 3 pro Tag, nie während der Pflege). Das optionale Abo Mind the Pot+ entfernt jegliche Werbung. Ohne Konto, auf Deutsch, Englisch, Französisch, Spanisch, Italienisch und Portugiesisch.",
+      "footerNote": "Botanische Online-Daten: Trefle (trefle.io), Lizenz CC BY 4.0."
+    },
+    "pt": {
+      "title": "Mind the Pot — Regue na hora certa, sem pensar nisso",
+      "description": "Regue na hora certa: um lembrete de manhã e um ritmo que aprende com a terra.",
+      "tagline": "Regue na hora certa: um lembrete de manhã e um ritmo que aprende com a terra.",
+      "langLabel": "Idioma",
+      "free": "Grátis",
+      "badgeAlt": "Disponível no Google Play",
+      "shotsTitle": "O app em imagens",
+      "shotsLabel": "Capturas de tela",
+      "featTitle": "No app",
+      "finalTitle": "Pronto para experimentar?",
+      "privacy": "Política de privacidade",
+      "contact": "Contato:",
+      "notFound": "Página não encontrada",
+      "home": "Início",
+      "features": [
+        [
+          "💧",
+          "Confira a terra, não o calendário",
+          "Terra seca? Regue. Ainda úmida? Um toque adia a rega e o ritmo se alonga sozinho, acompanhando as estações."
+        ],
+        [
+          "🔔",
+          "Uma única notificação por dia",
+          "Uma notificação agrupada de manhã, no horário que você escolher, para todas as suas plantas. Um lembrete opcional à noite se faltar algo."
+        ],
+        [
+          "🌿",
+          "7 cuidados, cada um no seu ritmo",
+          "Rega, adubo, borrifação, rotação, poda, troca de vaso e colheita. O adubo pausa no inverno e as colheitas seguem a estação."
+        ],
+        [
+          "📚",
+          "55 fichas de cuidado, offline",
+          "Luz, umidade, toxicidade para gatos e cachorros, calendário de plantio e colheita. Falta sua planta? A busca on-line consulta o Trefle."
+        ],
+        [
+          "📖",
+          "12 guias passo a passo",
+          "Saber se a terra está seca, regar bem, trocar de vaso, fazer mudas, viajar tranquilo… Gestos simples, disponíveis offline."
+        ],
+        [
+          "📅",
+          "Calendário, histórico e diário de fotos",
+          "Visão mensal e semanal, cuidados dos últimos 30 dias, regas evitadas, diário de fotos e histórico com datas de cada planta."
+        ]
+      ],
+      "note": "O Mind the Pot é gratuito e contém anúncios: um banner discreto em três telas de leitura e, de vez em quando, um vídeo (no máximo 3 por dia, nunca durante um cuidado). A assinatura opcional Mind the Pot+ remove todos. Sem conta, em português, inglês, francês, espanhol, italiano e alemão.",
+      "footerNote": "Dados botânicos on-line: Trefle (trefle.io), licença CC BY 4.0."
+    }
+  }
+}

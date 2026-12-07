@@ -44,3 +44,6 @@ example
 
 # exFAT / macOS metadata
 ._*
+
+# Cloudflare Wrangler local state
+.wrangler/

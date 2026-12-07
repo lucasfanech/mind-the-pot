@@ -69,13 +69,25 @@
         {
           "icon": "water-outline",
           "side": "right",
-          "y": 710,
+          "gap": 1,
           "tablet": {
             "side": "right",
-            "y": 1390
+            "gap": 1
           }
         }
-      ]
+      ],
+      "compact": {
+        "phone": {
+          "height": "visible"
+        },
+        "tablet": {
+          "height": 1800,
+          "frame": "center",
+          "device": {
+            "frameW": 1250
+          }
+        }
+      }
     },
     {
       "key": "plant",
